@@ -1424,7 +1424,7 @@ Global robustness is a very strong definition, and in practice, almost impossibl
 
 
 \begin{problem}
-Suppose that an network classifies an input image $x$ as digit 7.
+Suppose that annetwork classifies an input image $x$ as digit 7.
 We want to ensure that if the image is slightly perturbed (e.g., brightness changed by a small amount $\epsilon$),
 the network still outputs 7.
 
@@ -1951,7 +1951,6 @@ If~\autoref{eq:nnv2} is unsatisfiable, then $\phi$ is a valid property of $N$. O
   Let $\alpha$ represent our network and the robustness property $| x - x | \le \epsilon \implies  f(x) = f(y)$. Form the satisfiability formula (\autoref{eq:nnv2}) that we need to check.
 \end{problem}
 
-
 \begin{problem}\label{ex:prop-neg2}
   Let $\alpha$ represent our network and the property $y>0$ for any input $x_1 \in [r_1,r_2], x_2 \in [r_3,r_4]$. Form the satisfiability formula (\autoref{eq:nnv2}) that we need to check.
 \end{problem}
@@ -2257,7 +2256,6 @@ This guarantees that the extreme values of $e$ are achieved at some corner of th
 \end{align*}
 
 Notice that we use different pairs of values to compute the lower (1,-2) and upper (-1,2) bounds.
-
 
 With the computed bounds, we encode the ReLU output of $x_3$:
 \begin{align*}
@@ -3178,6 +3176,7 @@ Nonetheless, interval domain remains popular due to its simplicity and efficienc
         \item Using the correct abstraction (if both are correct, use the more precise one), can we use it verify the property $y \leq 3$? How about $y \le 5$? Explain your answers.
     \end{enumerate}
 \end{problem}
+
 \subsection{Zonotope}\label{sec:zonotope-abstraction}
 
 
@@ -10097,7 +10096,6 @@ Running an LP solver with objective $\min 0$ will return a point, e.g., (x=0,y=0
         \item Due date \alert{Friday May 1, 2026 11:59pm}
     \end{itemize}
 
-
 %     \item Week 7 (Oct 8):
 %     \begin{itemize}
 %         \item No HW because of PA1 due date
@@ -10132,11 +10130,18 @@ Running an LP solver with objective $\min 0$ will return a point, e.g., (x=0,y=0
     \item Week 11 (April 21):
     \begin{itemize}
         \item Short Clip: \href{https://www.youtube.com/watch?v=YYgepDY3rHw}{Mathematical Proofs}
-        \item Topics: Proof Generation for NNV~\autoref{chap:proof-gen-check}, Engineering and Optimization Tricks~\autoref{chap:common-engineering}, \neuralsat{} algorithm~\autoref{chap:neuralsat}. %, \reluplex{} algorithm~\autoref{chap:reluplex}
+        \item Topics: Proof Generation for NNV~\autoref{chap:proof-gen-check}
         \item Quiz:~\autoref{prob:pgd-iterations} (part 2 only)
-        \item HW: Do~\autoref{prob:proof-tree}  and~\autoref{problem:reluplex-hand}
-    \end{itemize}        
+        \item HW: Do~\autoref{prob:proof-tree} %  and~\autoref{problem:reluplex-hand}
+    \end{itemize}
 
+    \item Week 12 (April 28)
+        \begin{itemize}
+          \item Topics: Engineering and Optimization Tricks~\autoref{chap:common-engineering} and \neuralsat{} algorithm~\autoref{chap:neuralsat}.
+          \item Quiz: 
+
+          % , \reluplex{} algorithm~\autoref{chap:reluplex}
+        \end{itemize}
 %     \item Week 13 (Nov 19):
 %     \begin{itemize}
 %         \item Topics: TBD
