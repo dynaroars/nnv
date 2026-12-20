@@ -78,7 +78,7 @@ class BranchAndBound:
                 if cex is not None: # Found valid counterexample
                     return FALSIFIED, cex
                 
-                # Decide: pick a input dimension to split on
+                # Decide: pick an input dimension to split on
                 # and create new subproblems using input splitting
                 subproblems = ...  # Hint: use self.decide()
                 
@@ -109,7 +109,7 @@ def deduce(self, input_lower, input_upper, property_fn):
         property_fn: property function to check
         
     Returns:
-        bool: False if verified, True othewise, need to branch
+        bool: False if verified, True otherwise, need to branch
     """
     # TODO: 
     # 1. Compute abstract bounds using self.bound() (PA2)
@@ -125,7 +125,7 @@ def deduce(self, input_lower, input_upper, property_fn):
 
 The \texttt{attack} function finds a counterexample using an adversarial attack.
 % This function is optional, you can choose to implement it or not. 
-You can use simpler approch like random sampling, or more advanced approach like PGD, FGSM, etc.
+You can use a simpler approach like random sampling, or more advanced approaches like PGD~\cite{madry2017towards}, FGSM~\cite{goodfellow2014explaining}, etc.
 
 \begin{lstlisting}[language=Python]
 def attack(self, input_lower, input_upper, property_fn):
@@ -391,22 +391,22 @@ You must submit a \textbf{zip file} containing the following files. Use the foll
 \subsection{Grading Rubric (out of 30 points)}
 
 \begin{itemize}
-\item 12 points — Core BaB implementation
+\item 12 points: Core BaB implementation
     \begin{itemize}
     \item 3 points for correct \texttt{verify} algorithm implementation
     \item 3 points for \texttt{branch} function with proper input splitting
     \item 3 points for \texttt{bound} function integration with PA2 abstractions
     \item 3 points for \texttt{prune} function with correct pruning logic
     \end{itemize}
-\item 16 points — for completed README with evaluation and analysis
+\item 16 points: for completed README with evaluation and analysis
     % \begin{itemize}
     % \item 2 points for testing your implementation
     % \item 2 points for \texttt{bab\_vs\_z3}
     % \item 2 points for \texttt{bab\_vs\_abstraction}
     % \item 4 points for answers to discussion questions
     % \end{itemize}
-\item 2 points — for code quality and submission format.
-% \item \textbf{BONUS} (up to 5 extra points) — Advanced improvements
+\item 2 points: for code quality and submission format.
+% \item \textbf{BONUS} (up to 5 extra points): Advanced improvements
 %     \begin{itemize}
 %     \item 5 points for implementing alternative branching strategies
 %     \end{itemize}

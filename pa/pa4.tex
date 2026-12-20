@@ -97,7 +97,7 @@ Note that, one VNNLIB file can contain disjunctive properties. Let's take a look
 (assert (<= X_4 0.5))
 (assert (>= X_4 -0.5))
 
-; unsafe if strong left is minimial or strong right is minimal
+; unsafe if strong left is minimal or strong right is minimal
 (assert (or
     (and (<= Y_3 Y_0) (<= Y_3 Y_1) (<= Y_3 Y_2))
     (and (<= Y_4 Y_0) (<= Y_4 Y_1) (<= Y_4 Y_2))
@@ -122,7 +122,7 @@ P_0 \equiv &~(Y_3 \leq Y_0) \land (Y_3 \leq Y_1) \land (Y_3 \leq Y_2) \\
 P_1 \equiv &~(Y_4 \leq Y_0) \land (Y_4 \leq Y_1) \land (Y_4 \leq Y_2)
 \end{align*}
 
-To deal with disjuntive postconditions (\(P_0 \vee P_1\)), the code above from \neuralsat{} simply converts \(X \land (P_0 \vee P_1)\) to a list of conjunctive postconditions:
+To deal with disjunctive postconditions (\(P_0 \vee P_1\)), the code above from \neuralsat{} simply converts \(X \land (P_0 \vee P_1)\) to a list of conjunctive sub-properties:
 \[
 \underbrace{(X \land P_0)}_{\text{property 1}} \lor \underbrace{(X \land P_1)}_{\text{property 2}}
 \]
@@ -204,18 +204,17 @@ return UNSAT
 \end{lstlisting}
 
 \subsection{Part 3: Putting Everything Together}
-Now you have all the components to buid the verifier. You need to follow the following naming conventions for your implementation:
+Now you have all the components to build the verifier. You need to follow the following naming conventions for your implementation:
 \begin{enumerate}
     \item A single python file \code{verify.py} that accepts three command line arguments, and run the verification. This provides a unified interface for us to test your implementation.
         \begin{lstlisting}[language=bash]
         python verify.py [path/to/network.onnx] [path/to/property.vnnlib] [timeout_in_seconds]
 
-        E.g.
+        # Example:
         python verify.py acasxu/Network1_1.onnx acasxu/Property7.vnnlib 116
-        Would run the verifier on the given network and property with a timeout of 116 seconds.
         \end{lstlisting}
         Your output should be either \code{UNSAT}, \code{SAT}, or \code{TIMEOUT}. If the output is \code{SAT}, you should also print the counterexample found.
-    \item You actual implementation should be in \code{p4.py}.
+    \item Your actual implementation should be in \code{p4.py}.
 \end{enumerate}
 
     
@@ -229,7 +228,7 @@ In this folder, you will find the following files/folders:
 \end{itemize}
 You can use \texttt{acasxu\_instances\_w\_ground\_truth.csv} instead of the \texttt{instances.csv} in the repo.
 It contains the same instances as \texttt{instances.csv}, but also includes the ground truth results for each instance.
-Its avaliable from \url{https://github.com/dynaroars/book_nnv/blob/main/code/pa4/acasxu_instances_w_ground_truth.csv}
+It is available from \url{https://github.com/dynaroars/book_nnv/blob/main/code/pa4/acasxu_instances_w_ground_truth.csv}
 
 
 Your task is to:
@@ -256,7 +255,7 @@ You must submit a \textbf{zip file} containing the following files. Use the foll
     \item If you imported anything from your previous PAs, please include those files as well (e.g., \code{p1.py}). We will not run your code if they are missing and you will lose points.
     \item One \code{verify.py} file as described above.
     \item A completed \code{README.md} file. You \emph{must} use the provided template and answer all questions in it.
-    \item It is recommended include any logs or results your verifier generated in a seperate folder. You can name the folder as you like, e.g., \code{results/}.
+    \item It is recommended to include any logs or results your verifier generated in a separate folder. You can name the folder as you like, e.g., \code{results/}.
         \begin{itemize}
             \item This is not mandatory, but it will show that you have done the experiments and help us to grade your PA.
         \end{itemize}
@@ -270,14 +269,14 @@ You must submit a \textbf{zip file} containing the following files. Use the foll
 
 \subsection{Grading Rubric (out of 30 points)}
 \begin{itemize}
-\item 20 points — Verifier implementation
+\item 20 points: Verifier implementation
     \begin{itemize}
-        \item 4 points — for parsing ONNX networks correctly
-        \item 4 points — for parsing VNNLIB properties correctly
-        \item 6 points — for implementing the verifier (\code{verify.py})
-        \item 6 points — for running your verifier on ACAS XU benchmarks (first 90 instances)
+        \item 4 points: for parsing ONNX networks correctly
+        \item 4 points: for parsing VNNLIB properties correctly
+        \item 6 points: for implementing the verifier (\code{verify.py})
+        \item 6 points: for running your verifier on ACAS XU benchmarks (first 90 instances)
     \end{itemize}
-\item 10 points — for completed README with analysis
+\item 10 points: for completed README with analysis
     % \begin{itemize}
     % \item 2 points for testing your implementation
     % \item 2 points for \texttt{bab\_vs\_z3}

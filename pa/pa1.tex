@@ -7,12 +7,45 @@ You will use Python and the Z3 SMT solver (\autoref{sec:z3}) for this assignment
 Finally, you will need to answer some questions about your implementation and findings in the provided \code{README} template. \url{https://github.com/dynaroars/book_nnv/blob/main/pa/templates/README_PA1.md}
 
 
-\subsection{Part1: Symbolic Execution}
+\subsection{Part 1: Symbolic Execution}
 
 Consider the following fully-connected network with 2 inputs, 2 hidden layers, and 2 outputs.
 
 \begin{center}
-\includegraphics[width=0.8\textwidth]{figure/dnn1.png}
+\begin{tikzpicture}[scale=0.95, transform shape, ->, thick]
+    \node[input] (i0) at (0, 1.2) {\small $i_0$};
+    \node[input] (i1) at (0, -1.2) {\small $i_1$};
+    \node[hidden] (n00) at (2.8, 1.2) {\small $n_{00}$};
+    \node[hidden] (n01) at (2.8, -1.2) {\small $n_{01}$};
+    \node[hidden] (n10) at (5.6, 1.2) {\small $n_{10}$};
+    \node[hidden] (n11) at (5.6, -1.2) {\small $n_{11}$};
+    \node[output] (o0) at (8.4, 1.2) {\small $o_0$};
+    \node[output] (o1) at (8.4, -1.2) {\small $o_1$};
+
+    % Input and output arrows
+    \draw (-1.2, 1.2) -- (i0);
+    \draw (-1.2, -1.2) -- (i1);
+    \draw (o0) -- (9.6, 1.2);
+    \draw (o1) -- (9.6, -1.2);
+
+    % Layer 0 -> 1
+    \draw (i0) -- (n00) node[midway, fill=white, inner sep=1pt, font=\footnotesize] {$1.0$};
+    \draw (i0) -- (n01) node[pos=0.25, fill=white, inner sep=1pt, font=\footnotesize] {$1.0$};
+    \draw (i1) -- (n00) node[pos=0.25, fill=white, inner sep=1pt, font=\footnotesize] {$-1.0$};
+    \draw (i1) -- (n01) node[midway, fill=white, inner sep=1pt, font=\footnotesize] {$1.0$};
+
+    % Layer 1 -> 2
+    \draw (n00) -- (n10) node[midway, fill=white, inner sep=1pt, font=\footnotesize] {$0.5$};
+    \draw (n00) -- (n11) node[pos=0.25, fill=white, inner sep=1pt, font=\footnotesize] {$-0.5$};
+    \draw (n01) -- (n10) node[pos=0.25, fill=white, inner sep=1pt, font=\footnotesize] {$-0.2$};
+    \draw (n01) -- (n11) node[midway, fill=white, inner sep=1pt, font=\footnotesize] {$0.1$};
+
+    % Layer 2 -> Output
+    \draw (n10) -- (o0) node[midway, fill=white, inner sep=1pt, font=\footnotesize] {$1.0$};
+    \draw (n10) -- (o1) node[pos=0.25, fill=white, inner sep=1pt, font=\footnotesize] {$-1.0$};
+    \draw (n11) -- (o0) node[pos=0.25, fill=white, inner sep=1pt, font=\footnotesize] {$-1.0$};
+    \draw (n11) -- (o1) node[midway, fill=white, inner sep=1pt, font=\footnotesize] {$1.0$};
+\end{tikzpicture}
 \end{center}
 
 \begin{enumerate}[label=\arabic*.]
@@ -47,7 +80,7 @@ Note that all of these settings are parameterized and I deliberately use this ex
 # it returns a single (but large) formula representing the symbolic states.
 symbolic_states = my_symbolic_execution(dnn)
 ...
-``done, obtained symbolic states for DNN in 0.1s``
+"done, obtained symbolic states for DNN in 0.1s"
 assert z3.is_expr(symbolic_states)  #symbolic_states is a Z3 expression
 
 # your symbolic states should look something like this
@@ -113,7 +146,6 @@ z3.prove(z3.Implies(symbolic_states, g))
 
 print("Disprove that when i0 - i1 >0, then o0 > o1")
 g = z3.Implies(i0 - i1 > 0.0, o0 > o1)
-print(g)  # Implies(And(i0 - i1 > 0, i0 + i1 <= 0), o0 > o1)
 z3.prove(z3.Implies(symbolic_states, g))
 # counterexample  (you might get different counterexamples)
 # [n0_1 = 15/2,
@@ -128,10 +160,10 @@ z3.prove(z3.Implies(symbolic_states, g))
 \end{enumerate}
 \end{enumerate}
 
-\subsection{TIPS}
+\subsection{Tips}
 
 \begin{enumerate}[label=\arabic*.]
-\item You should apply symbolic execution on this example \textbf{by hand} first before attempting any coding.  This example is small enough that you can work out step by step.  For example, you can do these two steps
+\item You should apply symbolic execution on this example \textbf{by hand} first before attempting any coding.  This example is small enough that you can work out step by step.  For example, you can do these steps:
     \begin{enumerate}[label=(\alph*)]
     \item First, obtain the symbolic states by hand (e.g., on a paper) for the given network
     \item Then, put what you have in code but also for the given network. Use Z3 format (e.g.,  you would declare the inputs as symbolic values \code{i0 = z3.Real("i0")}, then compute the neurons and outputs, etc)
@@ -161,7 +193,7 @@ def relu(cls, v):
 Using traditional SE, you would have 2 paths,  e.g., path 1: \code{x+y > 0 \&\& r = 3} and path 2 : \code{x+y <= 0 \&\& r ==4}, from which you take the disjunction and get \code{(x+y > 0 \&\& r == 3) || (x+y <= 0 \&\& r ==4)}.  But for this assignment, instead of having to fork into two paths, you can use Z3 to encode both branches using the \code{If} function, e.g., \code{If(x+y>0, r==3, r==4)}  or \code{r==If(x+y>0,3,4)}.  The results of these two methods are exactly the same at the end, just that the prior, traditional one you do more work while the later you do less.  It is up to you.
     \end{enumerate}
 
-\item When \code{bias} is none-zero, then it will simply be added to the neuron computation, i.e., \code{neuron =  relu(sum(value\_i * weight\_i) + bias)}.  For example, if \code{bias} is \code{0.123}  then for neuron \code{n0\_0} we would obtain \code{n0\_0 == If(i0 + -1*i1 + 0.123 <= 0, 0, i0 + -1*i1 + 0.123)}.
+\item When \code{bias} is non-zero, then it will simply be added to the neuron computation, i.e., \code{neuron =  relu(sum(value\_i * weight\_i) + bias)}.  For example, if \code{bias} is \code{0.123}  then for neuron \code{n0\_0} we would obtain \code{n0\_0 == If(i0 + -1*i1 + 0.123 <= 0, 0, i0 + -1*i1 + 0.123)}.
 
 
 
@@ -288,7 +320,7 @@ Your program must have the following:
         \begin{itemize}
         \item \textbf{Do NOT hard-code} the network in your program (e.g., do not hardcode the example given above in your code or hard-code the weight values). This function should work with any network input.
         \end{itemize}
-    \item returns \textit{symbolic states} of the network represented as a Z3 expression (a formula) as shown above
+    \item returns \emph{symbolic states} of the network represented as a Z3 expression (a formula) as shown above
     \end{itemize}
 \item in your resulting formula, you must name 
     \begin{itemize}
@@ -355,7 +387,7 @@ You must submit a \textbf{zip file} containing the following files. Use the foll
 \item Nothing else, do not include any binary files or other directory like \code{\_\_pycache\_\_}, \code{.venv}.
 \end{enumerate}
 
-% The \code{README} file should be a \textit{plain ASCII text file} or \textit{Markdown file}. DO NOT submit a Word, RTF, HTML, etc. The \code{README} should include the following:
+% The \code{README} file should be a \emph{plain ASCII text file} or \emph{Markdown file}. DO NOT submit a Word, RTF, HTML, etc. The \code{README} should include the following:
 % moved to README template
 % \begin{enumerate}
 % \item \textbf{Complete run} show how you run your program \textbf{AND} its complete outputs, e.g.,
@@ -385,15 +417,15 @@ You must submit a \textbf{zip file} containing the following files. Use the foll
 \subsection{Grading Rubric (out of 30 points)}
 
 \begin{itemize}
-\item 12 points — for complete SE implementation.
+\item 12 points: for complete SE implementation.
     \begin{itemize}
         \item 4 points for \code{my\_symbolic\_execution}
         \item 2 points for \code{test}
         \item 2 points for \code{test2}
         \item 4 points for \code{create\_random} and \code{test3}
     \end{itemize}
-\item 2 points — for code quality and submission format.
-\item 16 points — for completing the \code{README} file.
+\item 2 points: for code quality and submission format.
+\item 16 points: for completing the \code{README} file.
     \begin{itemize}
         \item 4 points for Part 1 
         \item 10 points for Part 2 (plot and discussion)

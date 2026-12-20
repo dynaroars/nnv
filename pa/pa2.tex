@@ -1,7 +1,7 @@
 \section{PA2: Abstract Domain Analysis of Neural Networks}\label{sec:pa2}
 
 In this PA you will implement NNV using (1) \emph{interval abstraction} as described in~\autoref{sec:interval-abstraction} and (2) \emph{zonotope abstraction} as described in~\autoref{sec:zonotope-abstraction}. 
-While symbolic execution (PA1~\autoref{sec:pa1}) computes exact symbolic representations, abstract interpretation uses over-approximations to make verification more scalable at the cost of some precision. You will implement interval and zonotope abstract domains and compare their precision-scalability trade-offs to symbolic execution.
+While symbolic execution (PA1~\autoref{sec:pa1}) computes exact symbolic representations, abstract interpretation uses over-approximations to make verification more scalable at the cost of some precision. You will implement interval and zonotope abstract transformers and compare their precision-scalability trade-offs with symbolic execution.
 
 You will use Python and PyTorch for this assignment. \textbf{Do not} use external verification libraries (other than standard numerical libraries like \texttt{torch}, \texttt{numpy}).
 
@@ -91,7 +91,7 @@ class IntervalAbstraction:
         self.transformers = ...
 
     def forward(self, lb, ub):
-        # propagate zonotope through layers
+        # propagate through layers
         for transformer in self.transformers:
             lb, ub = ...
 
@@ -324,7 +324,7 @@ You must submit a \textbf{zip file} containing the following files. Use the foll
 \subsection{Grading Rubric (out of 30 points)}
 
 \begin{itemize}
-\item 12 points — for complete interval and zonotope abstraction implementation
+\item 12 points: for complete interval and zonotope abstraction implementation
     \begin{itemize}
     \item 2 points for \texttt{LinearTransformer} for Interval Abstraction
     \item 2 points for \texttt{ReluTransformer} for Interval Abstraction
@@ -332,13 +332,13 @@ You must submit a \textbf{zip file} containing the following files. Use the foll
     \item 3 points for \texttt{LinearTransformer} for Zonotope Abstraction
     \item 3 points for \texttt{ReluTransformer} for Zonotope Abstraction
     \end{itemize}
-\item 16 points — for completed README with evaluation and analysis
+\item 16 points: for completed README with evaluation and analysis
     % \begin{itemize}
     % \item 3 points for precision and scalability comparison between interval/zonotope/symbolic execution
     % \item 2 points for discussion on improving abstract domain precision
     % \end{itemize}
-\item 2 points — for code quality and submission format.
-% \item \textbf{BONUS} (up to 5 extra points) — for novel improvements to abstract domains
+\item 2 points: for code quality and submission format.
+% \item \textbf{BONUS} (up to 5 extra points): for novel improvements to abstract domains
 %     \begin{itemize}
 %     \item 3 points for implementing improvements
 %     \item 2 points for thorough analysis and comparison of the improvements
