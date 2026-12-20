@@ -790,7 +790,8 @@ Building on these evaluators, each reduction lives in its own standalone file:
 
 \paragraph{Axiom Audit and Scope}
 Running \code{\#print axioms} in \code{NNVComplexity.lean} confirms that all six main theorems depend exclusively on \lean{}'s three standard foundational axioms (\code{propext}, \code{Classical.choice}, \code{Quot.sound}), with zero \code{sorryAx} and zero custom axioms.
-Our mechanization certifies the rational-input feasibility equivalences, network dimensions, and constant weight bounds (where real-arithmetic bugs occur in practice), while $\NP$ membership via Khachiyan's ellipsoid theorem (\autoref{thm:in-np}) and Turing-machine runtime bounds remain pen-and-paper and can be bridged directly to a \lean{} complexity library such as \cslib{}.
+Our mechanization intentionally targets the NNV-specific core---the rational feasibility equivalences, explicit linear network dimensions, and constant weight bounds---where subtle real-arithmetic and encoding bugs arise in practice~\cite{salzer2023reachability}.
+General complexity-theory infrastructure outside NNV, namely Khachiyan's ellipsoid LP solver (\autoref{thm:in-np}) and formal Turing-machine step bounds, is orthogonal to the reduction gadgets and would require a large standalone library; because our reduction functions are explicit, directly computable linear-size maps, they can plug straight into a \lean{} complexity library (e.g., \cslib{}) without modifying any of our proofs.
 
 \section{Related Work}\label{sec:related}
 
