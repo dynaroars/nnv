@@ -1,0 +1,811 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{palatino}
+\linespread{1.05}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{caption}
+\captionsetup{font=footnotesize}
+\usepackage{subcaption}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue]{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{calc,positioning,arrows.meta}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+
+\lstdefinelanguage{Lean4}{
+  morekeywords={def, theorem, structure, abbrev, namespace, end, import, where, if, then, else, by, let, fun, match, with, intro, exact, rw, simp, grind, omega, Prop, Nat, Rat, Bool, Fin},
+  sensitive=true,
+  morecomment=[l]{--},
+  morecomment=[s]{/-}{-/},
+  morestring=[b]",
+}
+\lstset{
+  language=Lean4,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\bfseries\color{nnvblue!85!black},
+  commentstyle=\itshape\color{nnvgray},
+  backgroundcolor=\color{nnvgray!6},
+  frame=single,
+  rulecolor=\color{nnvgray!30},
+  framerule=0.5pt,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  aboveskip=6pt,
+  belowskip=6pt,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  literate=
+    {≤}{{$\le$}}1
+    {≥}{{$\ge$}}1
+    {↔}{{$\leftrightarrow$}}1
+    {→}{{$\to$}}1
+    {∀}{{$\forall$}}1
+    {∃}{{$\exists$}}1
+    {∧}{{$\land$}}1
+    {∨}{{$\lor$}}1
+    {¬}{{$\neg$}}1
+    {Φ}{{$\Phi$}}1
+}
+
+\setcounter{topnumber}{1}
+\setcounter{bottomnumber}{1}
+
+\definecolor{nnvblue}{RGB}{37,99,235}
+\definecolor{nnvgreen}{RGB}{22,128,72}
+\definecolor{nnvamber}{RGB}{217,119,6}
+\definecolor{nnvred}{RGB}{190,45,45}
+\definecolor{nnvgray}{RGB}{75,85,99}
+
+\tikzset{
+  >=Stealth,
+  input/.style={circle, draw=nnvgreen!85!black, fill=nnvgreen!12, thick, minimum size=0.62cm, inner sep=1pt, font=\small},
+  hidden/.style={circle, draw=nnvamber!85!black, fill=nnvamber!14, thick, minimum size=0.62cm, inner sep=1pt, font=\small},
+  output/.style={circle, draw=nnvred!85!black, fill=nnvred!12, thick, minimum size=0.62cm, inner sep=1pt, font=\small},
+  gnode/.style={circle, draw=black!80, fill=white, thick, minimum size=0.65cm, inner sep=1pt, font=\small},
+  gcover/.style={circle, draw=nnvblue!85!black, fill=nnvblue!16, thick, minimum size=0.65cm, inner sep=1pt, font=\small\bfseries},
+  wlabel/.style={fill=white, inner sep=1.2pt, font=\scriptsize},
+}
+
+\def\Section{\S}
+\renewcommand\figurename{Fig.}
+\renewcommand\tablename{Tab.}
+\renewcommand{\figureautorefname}{Fig.}
+\renewcommand{\tableautorefname}{Tab.}
+\renewcommand{\equationautorefname}{Eq.}
+\providecommand{\lemmaautorefname}{Lemma}
+\providecommand{\corollaryautorefname}{Cor.}
+\providecommand{\exampleautorefname}{Ex.}
+\providecommand{\definitionautorefname}{Def.}
+\makeatletter
+\renewcommand{\sectionautorefname}{\S\@gobble}
+\renewcommand{\subsectionautorefname}{\S\@gobble}
+\renewcommand{\subsubsectionautorefname}{\S\@gobble}
+\makeatother
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\tcbset{nnvbox/.style={
+  enhanced, boxrule=0pt, frame hidden, sharp corners,
+  borderline west={2.2pt}{0pt}{nnvblue!85!black}, colback=nnvblue!4,
+  left=7pt, right=7pt, top=5pt, bottom=5pt, before skip=6pt, after skip=6pt
+}}
+\newcommand{\boxenv}[1]{\tcolorboxenvironment{#1}{nnvbox}}
+\forcsvlist{\boxenv}{definition,theorem,lemma,corollary}
+
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+\newcommand{\relu}[1]{\mathrm{ReLU}\!\left(#1\right)}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\tool}{\textsc{NeuralSAT}}
+\newcommand{\crown}{\textsc{$\alpha\beta$-CROWN}}
+\newcommand{\reluplex}{\textsc{Reluplex}}
+\newcommand{\lean}{\textsc{Lean~4}}
+\newcommand{\cslib}{\textsc{CSLib}}
+\newcommand{\nnvprob}{\textsc{ReLU-NNV}}
+\newcommand{\tsat}{\textsc{3-SAT}}
+\newcommand{\ilp}{\textsc{0-1~ILP}}
+\newcommand{\vcover}{\textsc{VertexCover}}
+
+\title{\textbf{Understanding the $\NP$-Completeness of ReLU Neural Network Verification:\\ From 3-SAT to 0-1 ILP and Vertex Cover}}
+\author{ThanhVu (Vu) Nguyen \\ George Mason University}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Neural network verification (NNV) proves whether a trained network satisfies a formal input-output specification over a continuous region, yet verifying even simple feedforward networks with ReLU activations is $\NP$-complete.
+Although \tsat{} reductions are standard in the NNV literature, early constructions required multi-layer clause gadgets and suffered from subtle continuous-to-discrete encoding bugs that admitted fractional ``phantom'' solutions.
+We present a self-contained, unified treatment of ReLU-NNV $\NP$-completeness built around a single 1-ReLU \emph{tent} discretization gadget that eliminates fractional solutions in one hidden layer.
+
+Using this single gadget, we derive three polynomial-time reductions into 1-hidden-layer feedforward ReLU networks: (i) a review of the Katz et al.\ (2017) and S\"alzer--Lange (2023) \tsat{} proofs together with a repaired construction, (ii) a direct reduction from \ilp{} feasibility, and (iii) a graph-based reduction from \vcover{} that establishes strong $\NP$-completeness using only small constant weights.
+Studying all three reductions side by side also deepens understanding of \nnvprob{} itself, exposing its logical (SAT/SMT), polyhedral (MILP/LP-relaxation), and sparse graph-theoretic structure.
+For each reduction, we provide a complete equivalence proof, a single-output collapse, TikZ network and gadget diagrams, and a worked numerical example contrasting valid discrete witnesses against fractional LP relaxations.
+Finally, we mechanize the ReLU-NNV model, the tent lemma, and all three reductions in pure, zero-dependency \lean{} (914 lines, zero \texttt{sorry}, compiling in 1.34\,s), eliminating the risk of hand-written real-arithmetic errors.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Deep neural networks (NNs) are increasingly deployed in safety-critical domains, e.g., autonomous driving, aircraft collision avoidance~\cite{julian2016policy}, and medical imaging.
+Empirical testing over finite datasets can uncover bugs, but it cannot guarantee safety across a continuous input region containing infinitely many points (e.g., all pixel perturbations within an $\epsilon$-ball).
+Neural network verification (NNV) addresses this gap by encoding a trained open-weights network $N$ and a specification $\phi_{\text{in}} \implies \phi_{\text{out}}$ as a formal satisfiability query, returning either a mathematical proof of safety (\texttt{unsat}) or a concrete counterexample (\texttt{sat}).
+
+A foundational result in NNV is that verifying feedforward networks with piecewise-linear ReLU activations ($\relu{x} = \max(0, x)$) is $\NP$-complete~\cite{katz2017reluplex,salzer2023reachability}.
+At a high level, we can view a trained neural network as a computer program built from affine (linear) transformations and non-linear ReLU branches: linear layers alone can be verified in polynomial time via linear programming (LP), while ReLU activations are the exact source of combinatorial hardness.
+This complexity barrier directly shapes modern verifiers such as \crown{}~\cite{wang2021beta} and \tool{}~\cite{duong2025neuralsat}: because no polynomial-time algorithm is expected in general, state-of-the-art tools in the annual Verification of Neural Networks Competition (VNN-COMP)~\cite{kaulen20256thinternationalverificationneural,ladner2026seventh} combine fast over-approximating abstractions~\cite{singh2019abstract} with exponential Branch-and-Bound (BaB) search over ReLU activation patterns.
+
+Despite the importance of this result, existing $\NP$-completeness proofs for NNV are surprisingly easy to misread or get wrong.
+Katz et al.~\cite{katz2017reluplex} gave the classic \tsat{} reduction in the \reluplex{} paper, but S\"alzer and Lange~\cite{salzer2021reachability,salzer2023reachability} later identified subtle flaws in both its continuous-to-discrete variable encoding (which allowed fractional ``phantom'' solutions) and its $\NP$ membership witness-size sketch.
+Moreover, \tsat{} is not always the cleanest source for NNV: encoding logical clauses requires extra literal and OR/AND gadgets, whereas optimization and graph problems (e.g., \ilp{} and \vcover{}) map directly to affine layers.
+
+More importantly, reducing from multiple structurally different $\NP$-complete problems helps us understand \nnvprob{} from complementary angles.
+A \tsat{} reduction highlights the discrete Boolean-decision structure of unstable ReLUs, explaining why complete verifiers borrow Satisfiability Modulo Theories (SMT) techniques such as DPLL(T)-style case splitting~\cite{katz2017reluplex} and CDCL conflict learning~\cite{duong2025neuralsat}.
+A \ilp{} reduction highlights the polyhedral and integrality-gap structure of piecewise-linear networks, directly mirroring the Mixed-Integer Linear Programming (MILP) formulations~\cite{tjeng2019evaluating} and LP-relaxation bounds used in Branch-and-Bound verifiers~\cite{wang2021beta}.
+Finally, a \vcover{} reduction offers a direct visual graph interpretation of sparse local constraints and global budgets, while proving \emph{strong} $\NP$-completeness using only small constant weights in $\{-2, 0, 1\}$.
+
+In this paper, we present a unified, self-contained treatment of \nnvprob{} $\NP$-completeness built around one simple discretization gadget.
+Our contributions are: (i) a complete $\NP$-membership proof and a 1-ReLU \emph{tent} discretization gadget (\autoref{sec:tent}) that forces continuous inputs in $[0, 1]^n$ to be binary $\{0, 1\}^n$ with zero phantom solutions; (ii) three complete polynomial-time reductions into 1-hidden-layer feedforward ReLU networks---from \tsat{} (\autoref{sec:3sat}), \ilp{} (\autoref{sec:ilp}), and \vcover{} (\autoref{sec:vc})---each paired with gadget diagrams and worked numerical examples; (iii) a systematic comparison (\autoref{sec:comparison}) connecting these reductions to LP relaxations in BaB verifiers; and (iv) a complete, zero-dependency \lean{}~\cite{demoura2021lean4} mechanization of all three reductions (\autoref{sec:lean}).
+
+\section{Preliminaries and Membership in $\NP$}\label{sec:prelim}
+
+At a high level, we view a trained feedforward neural network as a numerical program that alternates between two operations: affine (linear) transformations $Wx + b$ and non-linear ReLU activations $\relu{z} = \max(0, z)$.
+Linear operations alone are straightforward to analyze because a system of linear inequalities can be solved in polynomial time via LP.
+Each ReLU neuron, however, introduces a two-way branch ($z \ge 0$ vs.\ $z \le 0$), and composing many ReLUs partitions the input space into exponentially many linear regions.
+Below, we formalize this network model and the verification decision problem in the standard rational-parameter VNN-COMP setting~\cite{kaulen20256thinternationalverificationneural}.
+
+\begin{definition}[Feedforward ReLU Network]\label{def:fnn}
+A feedforward ReLU network $N : \mathbb{R}^n \to \mathbb{R}^m$ with $L \ge 1$ hidden layers is defined by rational weight matrices $W^{(\ell)} \in \mathbb{Q}^{d_\ell \times d_{\ell-1}}$ and bias vectors $b^{(\ell)} \in \mathbb{Q}^{d_\ell}$ for $\ell = 1, \dots, L+1$ (with $d_0 = n$ and $d_{L+1} = m$).
+Given an input $x = h^{(0)} \in \mathbb{R}^n$, the network computes
+\begin{equation}\label{eq:fnn}
+h^{(\ell)} = \relu{W^{(\ell)} h^{(\ell-1)} + b^{(\ell)}} \quad (\ell = 1, \dots, L), \qquad N(x) = W^{(L+1)} h^{(L)} + b^{(L+1)},
+\end{equation}
+where $\relu{\cdot}$ is applied element-wise, i.e., $\relu{z}_j = \max(0, z_j)$.
+\end{definition}
+
+\begin{definition}[The \nnvprob{} Decision Problem]\label{def:nnv}
+An instance of \nnvprob{} consists of a feedforward ReLU network $N : \mathbb{R}^n \to \mathbb{R}^m$, a polyhedral input precondition $\phi_{\text{in}}(x)$ given by rational linear inequalities $A_{\text{in}} x \le c_{\text{in}}$, and a polyhedral unsafe output region $\psi_{\text{out}}(y)$ given by rational linear inequalities $A_{\text{out}} y \le c_{\text{out}}$ (representing the negated postcondition $\neg \phi_{\text{out}}$).
+The problem asks whether there exists an input $x \in \mathbb{R}^n$ such that $\phi_{\text{in}}(x)$ and $\psi_{\text{out}}(N(x))$ both hold.
+\end{definition}
+
+In other words, \nnvprob{} asks whether a counterexample exists; the network satisfies the safety property $\phi_{\text{in}} \implies \phi_{\text{out}}$ if and only if the \nnvprob{} instance is a ``no'' instance (\texttt{unsat}).
+Throughout this paper, we measure the bit-size $|I|$ of an instance $I = (N, \phi_{\text{in}}, \psi_{\text{out}})$ by the standard binary encoding length of all rational weights, biases, and inequality coefficients.
+
+To prove that \nnvprob{} is $\NP$-complete, we must show both that it is no harder than $\NP$ (membership in $\NP$, \autoref{thm:in-np}) and that it is at least as hard as any problem in $\NP$ ($\NP$-hardness, \autoref{sec:3sat}--\autoref{sec:vc}).
+At first glance, $\NP$ membership may look trivial: just guess a counterexample input $x \in \mathbb{R}^n$ and check $N(x)$ in polynomial time.
+However, a continuous input $x \in \mathbb{R}^n$ could in principle be irrational or require exponentially many bits to write down, so guessing $x$ directly is incomplete without a witness-size bound.
+The key idea of~\autoref{thm:in-np} avoids guessing $x$ directly: instead, we guess the \emph{discrete} active/inactive state of every ReLU neuron, which collapses the network into a plain rational LP that can be checked in polynomial time.
+
+\begin{theorem}[Membership in $\NP$]\label{thm:in-np}
+\nnvprob{} is in $\NP$.
+\end{theorem}
+
+\begin{proof}
+Let $H = \sum_{\ell=1}^L d_\ell$ be the total number of hidden ReLU neurons in $N$.
+A nondeterministic algorithm guesses a complete \emph{activation pattern} $\sigma \in \{0, 1\}^H$, assigning each hidden neuron $j$ in layer $\ell$ to either the active phase ($\sigma_{\ell,j} = 1$) or the inactive phase ($\sigma_{\ell,j} = 0$).
+Clearly, the certificate $\sigma$ has length $H \le |I|$ bits.
+
+Fixing $\sigma$ removes every ReLU non-linearity from~\autoref{eq:fnn}.
+Specifically, let $z^{(\ell)} = W^{(\ell)} h^{(\ell-1)} + b^{(\ell)}$ denote the pre-activation vector at layer $\ell$.
+For each neuron $(\ell, j)$:
+\begin{itemize}
+  \item If $\sigma_{\ell,j} = 1$, we add the linear constraints $z^{(\ell)}_j \ge 0$ and $h^{(\ell)}_j = z^{(\ell)}_j$.
+  \item If $\sigma_{\ell,j} = 0$, we add the linear constraints $z^{(\ell)}_j \le 0$ and $h^{(\ell)}_j = 0$.
+\end{itemize}
+Together with $A_{\text{in}} h^{(0)} \le c_{\text{in}}$, $y = W^{(L+1)} h^{(L)} + b^{(L+1)}$, and $A_{\text{out}} y \le c_{\text{out}}$, this yields a system of rational linear inequalities $M_\sigma v \le d_\sigma$ whose bit-length is polynomial in $|I|$.
+
+By Khachiyan's ellipsoid theorem~\cite{khachiyan1979polynomial} (see also Schrijver~\cite{schrijver1986theory}), feasibility of a rational linear program $M_\sigma v \le d_\sigma$ can be decided in deterministic time polynomial in the bit-length of $(M_\sigma, d_\sigma)$.
+Furthermore, whenever $M_\sigma v \le d_\sigma$ is feasible, it admits a rational vertex solution $v^*$ of polynomial bit-size, so the corresponding input $x^* = h^{(0)*}$ is a valid witness of polynomial length.
+Since $\bigcup_{\sigma \in \{0,1\}^H} \{v \mid M_\sigma v \le d_\sigma\}$ covers all exact executions of $N$, the instance is feasible if and only if some $\sigma \in \{0,1\}^H$ yields a feasible LP.
+Hence \nnvprob{} is in $\NP$.
+\end{proof}
+
+Note why the LP-based certificate in~\autoref{thm:in-np} matters: simply saying ``guess a real vector $x \in \mathbb{R}^n$ and evaluate $N(x)$'' is incomplete without proving that a rational witness $x$ of polynomial bit-length must exist, a gap explicitly highlighted by S\"alzer and Lange~\cite{salzer2023reachability}.
+
+\section{The Unified Building Block: The 1-ReLU Tent Gadget}\label{sec:tent}
+
+Every $\NP$-hardness reduction from a discrete combinatorial problem (e.g., Boolean satisfiability, binary integer programming, or graph vertex cover) into a continuous ReLU network faces the same core obstacle: a continuous input $x_i \in [0, 1]$ can take fractional values (e.g., $x_i = 0.5$).
+If the network fails to penalize fractional values strictly, the continuous verifier can exploit them to produce ``phantom'' solutions that satisfy all output inequalities without corresponding to any valid discrete solution.
+
+To eliminate phantom solutions cleanly and uniformly across all three reductions, we build a simple piecewise-linear \emph{tent} penalty function.
+At a high level, we want a function $g(x)$ on $[0, 1]$ that equals $0$ at the two binary endpoints $x = 0$ and $x = 1$, and stays strictly positive for every fractional value $0 < x < 1$.
+Starting from the rising ramp $y = x$, we bend the slope downward from $+1$ to $-1$ at the midpoint $x = \frac{1}{2}$ by subtracting $2\,\relu{x - \frac{1}{2}}$.
+For $x \in [0, 1]$, this gives
+\begin{equation}\label{eq:tent}
+g(x) \;=\; x - 2\,\relu{x - \tfrac{1}{2}} \;=\; \relu{x} - 2\,\relu{x - \tfrac{1}{2}}.
+\end{equation}
+The second equality holds for all $x \in [0, 1]$ because $x \ge 0$ implies $\relu{x} = x$.
+In simpler terms, replacing $x$ with $\relu{x}$ lets us compute $g(x)$ in a \emph{pure} 1-hidden-layer feedforward network (no skip connections required) using just two hidden ReLU neurons per input variable:
+\begin{equation}\label{eq:tent-neurons}
+h_i^+ = \relu{x_i}, \qquad h_i^- = \relu{x_i - \tfrac{1}{2}}, \qquad g(x_i) = h_i^+ - 2 h_i^-.
+\end{equation}
+
+\begin{figure}[t]
+\centering
+\begin{minipage}[c]{0.44\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=2.3in, height=1.75in,
+    axis x line=middle, axis y line=middle,
+    axis line style={-Stealth, black!75},
+    xlabel={$x_i$}, ylabel={$g(x_i)$},
+    xlabel style={at={(ticklabel* cs:1.0)}, anchor=west, font=\small},
+    ylabel style={at={(ticklabel* cs:1.0)}, anchor=south, font=\small},
+    xtick={0, 0.5, 1}, ytick={0, 0.5},
+    xmin=-0.1, xmax=1.18, ymin=-0.08, ymax=0.68,
+    tick label style={font=\footnotesize},
+    enlargelimits=false,
+]
+  \addplot[line width=1.6pt, nnvred, domain=0:0.5] {x};
+  \addplot[line width=1.6pt, nnvred, domain=0.5:1] {1 - x};
+  \fill[nnvgreen!85!black] (axis cs:0,0) circle (2.6pt);
+  \fill[nnvgreen!85!black] (axis cs:1,0) circle (2.6pt);
+  \fill[nnvamber!85!black] (axis cs:0.5,0.5) circle (2.4pt);
+  \draw[dashed, nnvgray] (axis cs:0.5,0) -- (axis cs:0.5,0.5);
+  \node[font=\scriptsize, nnvamber!85!black, anchor=west] at (axis cs:0.55,0.52) {max penalty $0.5$};
+  \node[font=\scriptsize, nnvgreen!85!black, anchor=north] at (axis cs:0.16,-0.02) {};
+\end{axis}
+\end{tikzpicture}
+\caption*{(a) Tent penalty $g(x_i) = \min(x_i, 1-x_i)$ on $[0,1]$.}
+\end{minipage}
+\hfill
+\begin{minipage}[c]{0.52\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.95, transform shape, thick, ->]
+  \node[input] (x) at (0, 0) {$x_i$};
+  \node[hidden] (hp) at (2.4, 0.95) {$h_i^+$};
+  \node[hidden] (hm) at (2.4, -0.95) {$h_i^-$};
+  \node[output] (y) at (5.0, 0) {$g_i$};
+
+  \draw (x) -- (hp) node[midway, wlabel] {$1$};
+  \draw (x) -- (hm) node[midway, wlabel] {$1$};
+  \draw (hp) -- (y) node[midway, wlabel] {$1$};
+  \draw (hm) -- (y) node[midway, wlabel] {$-2$};
+
+  \node[above=2pt, font=\scriptsize] at (hp.north) {$b=0$};
+  \node[below=2pt, font=\scriptsize] at (hm.south) {$b=-\tfrac{1}{2}$};
+  \node[above=2pt, font=\scriptsize] at (y.north) {$b=0$};
+\end{tikzpicture}
+\caption*{(b) Pure 1-hidden-layer ReLU subnetwork for $g(x_i)$.}
+\end{minipage}
+\caption{The tent discretization gadget (\autoref{eq:tent}). Left: $g(x_i)$ is strictly positive on $(0, 1)$ and hits zero exclusively at the binary endpoints $x_i \in \{0, 1\}$ (green dots). Right: implementing $g(x_i) = h_i^+ - 2h_i^-$ with two ReLU neurons in one hidden layer.}
+\label{fig:tent}
+\end{figure}
+
+\autoref{fig:tent} illustrates both the geometry of $g(x_i)$ and its 1-hidden-layer ReLU circuit.
+Because every individual penalty $g(x_i)$ is non-negative on $[0, 1]$, positive penalties on fractional coordinates can never cancel each other out when summed.
+Thus, summing $g(x_i)$ over all $n$ inputs produces a single scalar output $G(x) = \sum_{i=1}^n g(x_i)$ that forces the entire input vector to be binary at once.
+
+\begin{lemma}[Exact Boolean Discretization]\label{lem:tent}
+For any $x \in [0, 1]^n$, let $G(x) = \sum_{i=1}^n \bigl(\relu{x_i} - 2\,\relu{x_i - \frac{1}{2}}\bigr)$.
+Then:
+\begin{enumerate}
+  \item $g(x_i) = \min(x_i, 1 - x_i) \ge 0$ for every $i \in \{1, \dots, n\}$, and $g(x_i) = 0 \iff x_i \in \{0, 1\}$.
+  \item $G(x) \ge 0$ everywhere on $[0, 1]^n$, and $G(x) \le 0 \iff G(x) = 0 \iff x \in \{0, 1\}^n$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Fix any $x_i \in [0, 1]$, so $\relu{x_i} = x_i$.
+If $0 \le x_i \le \frac{1}{2}$, then $x_i - \frac{1}{2} \le 0$, so $\relu{x_i - \frac{1}{2}} = 0$ and $g(x_i) = x_i = \min(x_i, 1 - x_i) \ge 0$, with $g(x_i) = 0 \iff x_i = 0$.
+If $\frac{1}{2} < x_i \le 1$, then $x_i - \frac{1}{2} > 0$, so $\relu{x_i - \frac{1}{2}} = x_i - \frac{1}{2}$ and $g(x_i) = x_i - 2(x_i - \frac{1}{2}) = 1 - x_i = \min(x_i, 1 - x_i) \ge 0$, with $g(x_i) = 0 \iff x_i = 1$.
+This proves (1).
+
+For (2), $G(x) = \sum_{i=1}^n g(x_i)$ is a sum of non-negative real numbers, so $G(x) \ge 0$.
+Moreover, a sum of non-negative numbers is $\le 0$ if and only if every summand is $0$, which by (1) holds if and only if $x_i \in \{0, 1\}$ for every $i$.
+\end{proof}
+
+Notice a second practical benefit of~\autoref{eq:tent-neurons}: because $h_i^+ = \relu{x_i} = x_i$ on $[0, 1]$, the hidden neuron $h_i^+$ passes the exact value of $x_i$ into the output layer.
+Thus, any linear constraint on $x$ (a SAT clause sum, an ILP row, or a graph edge constraint) can be computed directly in the output layer from $h_1^+, \dots, h_n^+$ with \emph{zero} additional hidden layers.
+
+\section{Reduction I: \tsat{} to \nnvprob{}}\label{sec:3sat}
+
+We first summarize the classic \tsat{} reductions by Katz et al.~\cite{katz2017reluplex} and S\"alzer and Lange~\cite{salzer2023reachability}, explain the discretization pitfall in early proofs, and present a repaired 1-hidden-layer reduction using~\autoref{lem:tent}.
+
+\subsection{Review of Katz et al.\ (2017) and S\"alzer--Lange (2023)}\label{sec:3sat-review}
+
+An instance of \tsat{}~\cite{cook1971complexity,karp1972reducibility} is a propositional formula in conjunctive normal form, $\Phi = \bigwedge_{j=1}^k C_j$ over Boolean variables $x_1, \dots, x_n$, where each clause $C_j = (\ell_{j,1} \lor \ell_{j,2} \lor \ell_{j,3})$ is a disjunction of three literals ($\ell \in \{x_i, \neg x_i\}$).
+
+In the appendix of the \reluplex{} paper, Katz et al.~\cite{katz2017reluplex} established $\NP$-hardness by sketching a polynomial-time reduction from \tsat{} to \nnvprob{} using three subnetwork gadgets:
+\begin{enumerate}
+  \item \textbf{Variable gadgets:} Map each Boolean variable $x_i$ to a continuous input $x_i \in [0, 1]$ and add ReLU constraints intended to push $x_i$ toward $0$ or $1$.
+  \item \textbf{Clause (OR) gadgets:} Encode positive literals as $x_i$ and negated literals as $1 - x_i$, then pass $\ell_{j,1} + \ell_{j,2} + \ell_{j,3}$ through ReLU neurons so that a clause outputs a positive value when at least one literal is true.
+  \item \textbf{Conjunction (AND) gadget:} Aggregate the $k$ clause outputs in a final layer and constrain the network output to verify that all $k$ clauses hold simultaneously.
+\end{enumerate}
+
+\paragraph{The Phantom-Solution Pitfall}
+S\"alzer and Lange~\cite{salzer2021reachability,salzer2023reachability} demonstrated that translating Boolean logic into continuous real arithmetic is surprisingly fragile.
+Without an exact discretization penalty, fractional inputs can combine to mimic a true clause.
+For example, consider the single clause $C_1 = (x_1 \lor \neg x_2 \lor x_3)$ with literal sum $s_1 = x_1 + (1 - x_2) + x_3$.
+Under the fractional input $(x_1, x_2, x_3) = (0.5, 1, 0.5)$, we obtain $s_1 = 0.5 + 0 + 0.5 = 1$, satisfying $s_1 \ge 1$ even though no variable is assigned a valid Boolean value that satisfies $C_1$.
+S\"alzer and Lange repaired both the $\NP$-membership proof (via rational LP vertices, as in~\autoref{thm:in-np}) and the 3-SAT reduction, further proving that reachability remains $\NP$-complete even for a single hidden layer with weights restricted to $\{-1, 0, 1\}$.
+
+\subsection{Clean 1-Hidden-Layer \tsat{} Reduction}\label{sec:3sat-clean}
+
+At a high level, our repaired reduction splits the work into two jobs inside a single hidden layer.
+First, one output neuron $y_0$ sums the tent penalties so that every continuous input $x_i \in [0, 1]$ is forced to act as a Boolean truth value ($0$ for false, $1$ for true).
+Second, each clause output $y_j$ adds up the arithmetic values of its three literals ($x_i$ for a positive literal, $1 - x_i$ for a negated literal); once every $x_i$ is binary, a clause is satisfied if and only if this sum is at least $1$.
+Because $h_i^+ = \relu{x_i} = x_i$ on $[0, 1]$, every clause sum is just a linear combination of the hidden neurons $h_i^+$, so no separate OR or AND hidden layers are needed.
+
+Formally, given $\Phi = \bigwedge_{j=1}^k (\ell_{j,1} \lor \ell_{j,2} \lor \ell_{j,3})$ over $x_1, \dots, x_n$, we construct $N_\Phi : \mathbb{R}^n \to \mathbb{R}^{k+1}$ as follows:
+\begin{itemize}
+  \item \textbf{Input precondition $\phi_{\text{in}}$:} $0 \le x_i \le 1$ for all $i \in \{1, \dots, n\}$.
+  \item \textbf{Hidden layer ($2n$ ReLU neurons):} For each $i \in \{1, \dots, n\}$, set $h_i^+ = \relu{x_i}$ and $h_i^- = \relu{x_i - \frac{1}{2}}$.
+  \item \textbf{Output layer ($k + 1$ neurons):} Set
+  \begin{equation}\label{eq:3sat-out}
+  y_0 = \sum_{i=1}^n (h_i^+ - 2 h_i^-), \qquad
+  y_j = \hat{\ell}_{j,1} + \hat{\ell}_{j,2} + \hat{\ell}_{j,3} \quad (j = 1, \dots, k),
+  \end{equation}
+  where $\hat{\ell} = h_i^+$ if $\ell = x_i$ and $\hat{\ell} = 1 - h_i^+$ if $\ell = \neg x_i$ (the constant $+1$ is absorbed into the output bias of $y_j$).
+  \item \textbf{Target output region $\psi_{\text{out}}$:} $y_0 \le 0 \;\land\; \bigwedge_{j=1}^k (y_j \ge 1)$.
+\end{itemize}
+
+\begin{theorem}[Correctness of the \tsat{} Reduction]\label{thm:3sat}
+The \tsat{} formula $\Phi$ is satisfiable if and only if $(N_\Phi, \phi_{\text{in}}, \psi_{\text{out}})$ is a feasible instance of \nnvprob{}.
+Moreover, $N_\Phi$ has $1$ hidden layer, $2n$ ReLU neurons, $k + 1$ outputs, and can be constructed in $O(n + k)$ time.
+\end{theorem}
+
+\begin{proof}
+$(\Rightarrow)$ Suppose $\tau : \{x_1, \dots, x_n\} \to \{0, 1\}$ satisfies $\Phi$.
+Set $x_i = \tau(x_i) \in \{0, 1\}$.
+Then $x \in [0, 1]^n$ satisfies $\phi_{\text{in}}$, $h_i^+ = x_i$, and by~\autoref{lem:tent}, $y_0 = G(x) = 0 \le 0$.
+For each clause $C_j$, at least one literal evaluates to $1$ under $\tau$ and the other two are $\ge 0$, so $y_j = \hat{\ell}_{j,1} + \hat{\ell}_{j,2} + \hat{\ell}_{j,3} \ge 1$, satisfying $\psi_{\text{out}}$.
+
+$(\Leftarrow)$ Suppose $x \in [0, 1]^n$ satisfies $\psi_{\text{out}}(N_\Phi(x))$.
+Because $y_0 = G(x) \le 0$, \autoref{lem:tent} guarantees that $x \in \{0, 1\}^n$ (no fractional phantom values are possible).
+Define the Boolean assignment $\tau(x_i) = x_i$.
+Since $h_i^+ = x_i \in \{0, 1\}$, each $\hat{\ell}_{j,r} \in \{0, 1\}$ equals the Boolean truth value of literal $\ell_{j,r}$ under $\tau$.
+The constraint $y_j \ge 1$ therefore forces at least one literal in $C_j$ to be $1$, so $\tau$ satisfies every clause of $\Phi$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.86, transform shape, thick, ->]
+  % Inputs
+  \node[input] (x1) at (0, 2.2) {$x_1$};
+  \node[input] (x2) at (0, 0.0) {$x_2$};
+  \node[input] (x3) at (0, -2.2) {$x_3$};
+
+  % Hidden layer (6 ReLUs)
+  \node[hidden] (h1p) at (3.2, 2.75) {$h_1^+$};
+  \node[hidden] (h1m) at (3.2, 1.65) {$h_1^-$};
+  \node[hidden] (h2p) at (3.2, 0.55) {$h_2^+$};
+  \node[hidden] (h2m) at (3.2, -0.55) {$h_2^-$};
+  \node[hidden] (h3p) at (3.2, -1.65) {$h_3^+$};
+  \node[hidden] (h3m) at (3.2, -2.75) {$h_3^-$};
+
+  % Outputs
+  \node[output] (y0) at (7.4, 1.8) {$y_0$};
+  \node[output] (y1) at (7.4, 0.0) {$y_1$};
+  \node[output] (y2) at (7.4, -1.8) {$y_2$};
+
+  % Input -> Hidden
+  \foreach \x/\hp/\hm in {x1/h1p/h1m, x2/h2p/h2m, x3/h3p/h3m} {
+    \draw (\x) -- (\hp) node[midway, wlabel] {$1$};
+    \draw (\x) -- (\hm) node[midway, wlabel] {$1$};
+  }
+  % Hidden biases for h^-
+  \node[right=1pt, font=\tiny, nnvgray] at (h1m.south east) {$-\frac{1}{2}$};
+  \node[right=1pt, font=\tiny, nnvgray] at (h2m.south east) {$-\frac{1}{2}$};
+  \node[right=1pt, font=\tiny, nnvgray] at (h3m.south east) {$-\frac{1}{2}$};
+
+  % Hidden -> y0 (tent penalty, dashed amber to avoid clutter)
+  \foreach \hp/\hm in {h1p/h1m, h2p/h2m, h3p/h3m} {
+    \draw[nnvamber!85!black, dashed] (\hp) -- (y0);
+    \draw[nnvamber!85!black, dashed] (\hm) -- (y0);
+  }
+
+  % Hidden -> y1: x1 + (1 - x2) + x3
+  \draw[nnvblue!85!black] (h1p) -- (y1) node[pos=0.35, wlabel] {$+1$};
+  \draw[nnvblue!85!black] (h2p) -- (y1) node[pos=0.42, wlabel] {$-1$};
+  \draw[nnvblue!85!black] (h3p) -- (y1) node[pos=0.32, wlabel] {$+1$};
+
+  % Hidden -> y2: (1 - x1) + x2 + (1 - x3)
+  \draw[nnvgreen!80!black] (h1p) -- (y2) node[pos=0.72, wlabel] {$-1$};
+  \draw[nnvgreen!80!black] (h2p) -- (y2) node[pos=0.68, wlabel] {$+1$};
+  \draw[nnvgreen!80!black] (h3p) -- (y2) node[pos=0.55, wlabel] {$-1$};
+
+  % Output labels/biases
+  \node[right=3pt, font=\footnotesize, align=left] at (y0.east) {$b=0$,\; req.\ $y_0 \le 0$ (tent: $+1$ on $h_i^+$, $-2$ on $h_i^-$)};
+  \node[right=3pt, font=\footnotesize, align=left] at (y1.east) {$b=+1$,\; req.\ $y_1 \ge 1$ ($x_1 \lor \neg x_2 \lor x_3$)};
+  \node[right=3pt, font=\footnotesize, align=left] at (y2.east) {$b=+2$,\; req.\ $y_2 \ge 1$ ($\neg x_1 \lor x_2 \lor \neg x_3$)};
+\end{tikzpicture}
+\caption{1-hidden-layer ReLU network $N_\Phi$ for $\Phi = (x_1 \lor \neg x_2 \lor x_3) \land (\neg x_1 \lor x_2 \lor \neg x_3)$ (\autoref{ex:3sat}). Dashed amber edges carry weights $+1$ (from $h_i^+$) and $-2$ (from $h_i^-$) into the discretization output $y_0$. Solid blue and green edges encode clauses $C_1$ and $C_2$.}
+\label{fig:3sat}
+\end{figure}
+
+\begin{example}[Worked \tsat{} Reduction]\label{ex:3sat}
+Consider $\Phi = (x_1 \lor \neg x_2 \lor x_3) \land (\neg x_1 \lor x_2 \lor \neg x_3)$ ($n = 3, k = 2$), whose constructed network $N_\Phi$ is shown in~\autoref{fig:3sat}.
+The outputs compute
+\[
+y_0 = \sum_{i=1}^3 (h_i^+ - 2h_i^-), \qquad
+y_1 = h_1^+ - h_2^+ + h_3^+ + 1, \qquad
+y_2 = -h_1^+ + h_2^+ - h_3^+ + 2.
+\]
+\begin{itemize}
+  \item \textbf{Valid Boolean assignment $(1, 1, 0)$:} $h^+ = (1, 1, 0)$ and $h^- = (0.5, 0.5, 0)$, giving $y_0 = 0 \le 0$, $y_1 = 1 - 1 + 0 + 1 = 1 \ge 1$, and $y_2 = -1 + 1 - 0 + 2 = 2 \ge 1$. All target constraints hold.
+  \item \textbf{Phantom fractional point $(0.5, 1, 0.5)$:} $h^+ = (0.5, 1, 0.5)$ and $h^- = (0, 0.5, 0)$, giving $y_1 = 1 \ge 1$ and $y_2 = 2 \ge 1$ (both clause inequalities pass!), \emph{but} $y_0 = 0.5 + 0 + 0.5 = 1.0 > 0$, which violates $y_0 \le 0$ and rejects the phantom solution.
+\end{itemize}
+\end{example}
+
+\section{Reduction II: \ilp{} Feasibility to \nnvprob{}}\label{sec:ilp}
+
+Whereas \tsat{} requires translating Boolean negation and disjunction into real arithmetic, \ilp{} feasibility already speaks the native language of neural networks: linear inequalities plus binary variables.
+In fact, \nnvprob{} and MILP are two sides of the same coin---NNV can be encoded into MILP using binary ReLU indicator variables~\cite{tjeng2019evaluating}, and conversely, any \ilp{} reduces directly into a 1-hidden-layer ReLU network.
+At a high level, because affine layers natively compute the linear inequalities $Ax - b \le 0$, the entire complexity gap between polynomial-time LP and $\NP$-complete \ilp{} is simply enforcing $x_i \in \{0, 1\}$, which our tent gadget handles in one layer.
+
+\begin{definition}[\ilp{} Feasibility]\label{def:ilp}
+Given a rational matrix $A \in \mathbb{Q}^{m \times n}$ and vector $b \in \mathbb{Q}^m$, \ilp{} asks whether there exists a binary vector $x \in \{0, 1\}^n$ such that $A x \le b$.
+\end{definition}
+
+\ilp{} is one of Karp's original 21 $\NP$-complete problems~\cite{karp1972reducibility} and remains strongly $\NP$-complete even when all entries of $A$ lie in $\{-1, 0, 1\}$.
+
+\subsection{1-Hidden-Layer Reduction and Single-Output Collapse}\label{sec:ilp-reduction}
+
+Given $(A, b)$, construct $N_{A,b} : \mathbb{R}^n \to \mathbb{R}^{m+1}$ as follows:
+\begin{itemize}
+  \item \textbf{Input precondition $\phi_{\text{in}}$:} $0 \le x_i \le 1$ for all $i \in \{1, \dots, n\}$.
+  \item \textbf{Hidden layer ($2n$ ReLU neurons):} $h_i^+ = \relu{x_i}$ and $h_i^- = \relu{x_i - \frac{1}{2}}$ for $i = 1, \dots, n$.
+  \item \textbf{Output layer ($m + 1$ neurons):}
+  \begin{equation}\label{eq:ilp-out}
+  y_0 = \sum_{i=1}^n (h_i^+ - 2 h_i^-), \qquad
+  y_r = \sum_{i=1}^n A_{r,i} h_i^+ - b_r \quad (r = 1, \dots, m).
+  \end{equation}
+  \item \textbf{Target output region $\psi_{\text{out}}$:} $y_0 \le 0 \;\land\; \bigwedge_{r=1}^m (y_r \le 0)$.
+\end{itemize}
+
+\begin{theorem}[Correctness of the \ilp{} Reduction]\label{thm:ilp}
+There exists $x \in \{0, 1\}^n$ satisfying $Ax \le b$ if and only if $(N_{A,b}, \phi_{\text{in}}, \psi_{\text{out}})$ is a feasible instance of \nnvprob{}.
+The network $N_{A,b}$ has $1$ hidden layer, $2n$ ReLU neurons, $m + 1$ outputs, and polynomial bit-size $O(|A| + |b| + n)$.
+\end{theorem}
+
+\begin{proof}
+For any $x \in [0, 1]^n$, we have $h_i^+ = x_i$ for all $i$, so $y_r = (Ax)_r - b_r$ for every row $r = 1, \dots, m$.
+Thus $y_r \le 0$ for all $r$ holds if and only if $Ax \le b$.
+By~\autoref{lem:tent}, $y_0 = G(x) \le 0$ holds if and only if $x \in \{0, 1\}^n$.
+Combining both conditions gives an exact bijection between binary solutions of $Ax \le b$ and feasible inputs of $(N_{A,b}, \phi_{\text{in}}, \psi_{\text{out}})$.
+\end{proof}
+
+Some complexity formulations and verification benchmarks restrict the network to a single scalar output neuron (e.g., checking a single safety margin $z \le 0$) rather than $m + 1$ separate outputs.
+We can collapse all $m + 1$ outputs into one without changing feasibility: for each constraint $y_r \le 0$, add one ReLU neuron $u_r = \relu{y_r}$ that measures its non-negative \emph{violation} ($0$ when satisfied, positive when violated), and require the total violation $y_0 + \sum_r u_r$ to be at most $0$.
+
+\begin{corollary}[Single-Output Collapse]\label{cor:single-out}
+Any multi-output \nnvprob{} target $y_0 \le 0 \land \bigwedge_{r=1}^m (y_r \le 0)$ with $y_0 \ge 0$ can be collapsed into a single scalar output constraint $z \le 0$ by adding one hidden layer of $m$ ReLU neurons computing $u_r = \relu{y_r}$ and a single output $z = y_0 + \sum_{r=1}^m u_r$.
+\end{corollary}
+
+\begin{proof}
+Since $y_0 \ge 0$ and $u_r = \relu{y_r} \ge 0$ for all $r$, we have $z \le 0$ if and only if $y_0 = 0$ and $\relu{y_r} = 0$ (i.e., $y_r \le 0$) for every $r \in \{1, \dots, m\}$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.86, transform shape, thick, ->]
+  \node[input] (x1) at (0, 2.0) {$x_1$};
+  \node[input] (x2) at (0, 0.0) {$x_2$};
+  \node[input] (x3) at (0, -2.0) {$x_3$};
+
+  \node[hidden] (h1p) at (3.2, 2.55) {$h_1^+$};
+  \node[hidden] (h1m) at (3.2, 1.45) {$h_1^-$};
+  \node[hidden] (h2p) at (3.2, 0.55) {$h_2^+$};
+  \node[hidden] (h2m) at (3.2, -0.55) {$h_2^-$};
+  \node[hidden] (h3p) at (3.2, -1.45) {$h_3^+$};
+  \node[hidden] (h3m) at (3.2, -2.55) {$h_3^-$};
+
+  \node[output] (y0) at (7.4, 1.7) {$y_0$};
+  \node[output] (y1) at (7.4, 0.0) {$y_1$};
+  \node[output] (y2) at (7.4, -1.7) {$y_2$};
+
+  \foreach \x/\hp/\hm in {x1/h1p/h1m, x2/h2p/h2m, x3/h3p/h3m} {
+    \draw (\x) -- (\hp) node[midway, wlabel] {$1$};
+    \draw (\x) -- (\hm) node[midway, wlabel] {$1$};
+  }
+  \foreach \hp/\hm in {h1p/h1m, h2p/h2m, h3p/h3m} {
+    \draw[nnvamber!85!black, dashed] (\hp) -- (y0);
+    \draw[nnvamber!85!black, dashed] (\hm) -- (y0);
+  }
+
+  % Row 1: 2x1 + 2x2 - x3 <= 2
+  \draw[nnvblue!85!black] (h1p) -- (y1) node[pos=0.35, wlabel] {$+2$};
+  \draw[nnvblue!85!black] (h2p) -- (y1) node[pos=0.45, wlabel] {$+2$};
+  \draw[nnvblue!85!black] (h3p) -- (y1) node[pos=0.32, wlabel] {$-1$};
+
+  % Row 2: -x1 - x2 - x3 <= -2  (i.e., x1 + x2 + x3 >= 2)
+  \draw[nnvgreen!80!black] (h1p) -- (y2) node[pos=0.72, wlabel] {$-1$};
+  \draw[nnvgreen!80!black] (h2p) -- (y2) node[pos=0.68, wlabel] {$-1$};
+  \draw[nnvgreen!80!black] (h3p) -- (y2) node[pos=0.55, wlabel] {$-1$};
+
+  \node[right=3pt, font=\footnotesize, align=left] at (y0.east) {$b=0$,\; req.\ $y_0 \le 0$ (integrality)};
+  \node[right=3pt, font=\footnotesize, align=left] at (y1.east) {$b=-2$,\; req.\ $y_1 \le 0$ ($2x_1 + 2x_2 - x_3 \le 2$)};
+  \node[right=3pt, font=\footnotesize, align=left] at (y2.east) {$b=+2$,\; req.\ $y_2 \le 0$ ($x_1 + x_2 + x_3 \ge 2$)};
+\end{tikzpicture}
+\caption{1-hidden-layer ReLU network $N_{A,b}$ for the \ilp{} instance in~\autoref{ex:ilp}. Row constraints from $Ax \le b$ map directly to output-layer weights and biases.}
+\label{fig:ilp}
+\end{figure}
+
+\begin{example}[Worked \ilp{} Reduction]\label{ex:ilp}
+Consider the 3-variable \ilp{} asking for $x \in \{0, 1\}^3$ satisfying
+\[
+2x_1 + 2x_2 - x_3 \le 2, \qquad -x_1 - x_2 - x_3 \le -2 \;\; (\text{i.e., } x_1 + x_2 + x_3 \ge 2).
+\]
+\autoref{fig:ilp} shows the resulting network $N_{A,b}$ with $y_1 = 2h_1^+ + 2h_2^+ - h_3^+ - 2$ and $y_2 = -h_1^+ - h_2^+ - h_3^+ + 2$.
+\begin{itemize}
+  \item \textbf{Valid binary solution $(1, 0, 1)$:} $y_0 = 0 \le 0$, $y_1 = 2 + 0 - 1 - 2 = -1 \le 0$, and $y_2 = -1 - 0 - 1 + 2 = 0 \le 0$. Feasible.
+  \item \textbf{Fractional LP solution $(0.5, 0.5, 1)$:} $y_1 = 1 + 1 - 1 - 2 = -1 \le 0$ and $y_2 = -0.5 - 0.5 - 1 + 2 = 0 \le 0$, \emph{but} $y_0 = 0.5 + 0.5 + 0 = 1.0 > 0$, rejecting the fractional solution.
+\end{itemize}
+\end{example}
+
+\section{Reduction III: \vcover{} to \nnvprob{}}\label{sec:vc}
+
+In general \ilp{} instances, the matrix $A$ can contain arbitrarily large numbers, which leaves open whether \nnvprob{} becomes easier when all network weights are small constants.
+Reducing from \vcover{} settles this question in the negative and gives a visual graph-based picture of why verification is hard.
+In plain terms, think of graph vertices as guards and edges as hallways: \vcover{} asks whether we can place at most $k$ guards so that every hallway is watched by at least one guard.
+Because every edge constraint touches only two vertices with unit coefficients, the resulting network uses only tiny constant weights in $\{-2, 0, 1\}$, proving \emph{strong} $\NP$-completeness (ruling out pseudo-polynomial algorithms that scale with weight magnitudes).
+
+\begin{definition}[\vcover{}]\label{def:vc}
+Given an undirected graph $G = (V, E)$ with $|V| = n$, $|E| = m$, and an integer budget $k \in \{0, \dots, n\}$, \vcover{} asks whether there exists a subset $S \subseteq V$ of size $|S| \le k$ such that every edge $(u, v) \in E$ has at least one endpoint in $S$ (i.e., $u \in S$ or $v \in S$).
+\end{definition}
+
+\vcover{} is strongly $\NP$-complete~\cite{karp1972reducibility}.
+At a high level, we map a graph instance $(G, k)$ to a network with one input $x_v \in [0, 1]$ per vertex ($x_v = 1$ means vertex $v$ is selected in the cover, $x_v = 0$ means it is not).
+The output layer then checks three conditions simultaneously: every $x_v$ is binary (via the tent output $y_0$), at most $k$ vertices are selected ($\sum x_v \le k$), and every edge $(u, v)$ has at least one selected endpoint ($x_u + x_v \ge 1$).
+Formally, we construct the 1-hidden-layer network $N_{G,k} : \mathbb{R}^n \to \mathbb{R}^{m+2}$ as follows:
+\begin{itemize}
+  \item \textbf{Input precondition $\phi_{\text{in}}$:} $0 \le x_v \le 1$ for all $v \in V$.
+  \item \textbf{Hidden layer ($2n$ ReLU neurons):} $h_v^+ = \relu{x_v}$ and $h_v^- = \relu{x_v - \frac{1}{2}}$ for each $v \in V$.
+  \item \textbf{Output layer ($m + 2$ neurons):}
+  \begin{equation}\label{eq:vc-out}
+  y_0 = \sum_{v \in V} (h_v^+ - 2 h_v^-), \qquad
+  y_{\text{size}} = \sum_{v \in V} h_v^+ - k, \qquad
+  y_e = h_u^+ + h_v^+ - 1 \quad (\forall\, e = (u, v) \in E).
+  \end{equation}
+  \item \textbf{Target output region $\psi_{\text{out}}$:} $y_0 \le 0 \;\land\; y_{\text{size}} \le 0 \;\land\; \bigwedge_{e \in E} (y_e \ge 0)$.
+\end{itemize}
+Applying~\autoref{cor:single-out} with $-y_e$ yields a 2-hidden-layer single-output variant:
+\[
+z = y_0 + \relu{y_{\text{size}}} + \sum_{e=(u,v) \in E} \relu{1 - h_u^+ - h_v^+} \le 0.
+\]
+
+\begin{theorem}[Strong $\NP$-Completeness via \vcover{}]\label{thm:vc}
+The graph $G$ has a vertex cover of size at most $k$ if and only if $(N_{G,k}, \phi_{\text{in}}, \psi_{\text{out}})$ is a feasible instance of \nnvprob{}.
+The network $N_{G,k}$ has $1$ hidden layer, $2n$ ReLU neurons, $m + 2$ outputs, and all weights lie in $\{-2, 0, 1\}$ (constant magnitude independent of $n$ and $m$).
+\end{theorem}
+
+\begin{proof}
+$(\Rightarrow)$ If $S \subseteq V$ is a vertex cover with $|S| \le k$, set $x_v = 1$ for $v \in S$ and $x_v = 0$ for $v \notin S$.
+By~\autoref{lem:tent}, $y_0 = 0 \le 0$.
+Since $h_v^+ = x_v$, we have $y_{\text{size}} = |S| - k \le 0$, and for every edge $e = (u, v) \in E$, at least one of $x_u, x_v$ is $1$, so $y_e = x_u + x_v - 1 \ge 0$.
+
+$(\Leftarrow)$ Conversely, suppose $x \in [0, 1]^n$ satisfies $\psi_{\text{out}}(N_{G,k}(x))$.
+Because $y_0 \le 0$, \autoref{lem:tent} forces $x \in \{0, 1\}^n$.
+Let $S = \{v \in V \mid x_v = 1\}$.
+Then $|S| = \sum_{v \in V} x_v = y_{\text{size}} + k \le k$.
+For every edge $e = (u, v) \in E$, $y_e \ge 0$ implies $x_u + x_v \ge 1$; since $x_u, x_v \in \{0, 1\}$, at least one endpoint lies in $S$.
+Thus $S$ is a valid vertex cover of size at most $k$.
+Because \vcover{} is strongly $\NP$-complete and all weights in $N_{G,k}$ are bounded constants in $\{-2, 0, 1\}$ (and biases are in $\{-\frac{1}{2}, 0, -1, -k\}$ with $|k| \le n$), \nnvprob{} is strongly $\NP$-complete.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{minipage}[c]{0.34\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.95, transform shape, thick]
+  \node[gnode] (v1) at (0, 1.5) {$v_1$};
+  \node[gcover] (v2) at (-1.3, 0) {$v_2$};
+  \node[gcover] (v3) at (1.3, 0) {$v_3$};
+  \node[gnode] (v4) at (0, -1.5) {$v_4$};
+
+  \draw[black!75] (v1) -- (v2) node[midway, above left, font=\scriptsize] {$e_1$};
+  \draw[black!75] (v1) -- (v3) node[midway, above right, font=\scriptsize] {$e_2$};
+  \draw[black!75] (v2) -- (v3) node[midway, above, font=\scriptsize] {$e_3$};
+  \draw[black!75] (v2) -- (v4) node[midway, below left, font=\scriptsize] {$e_4$};
+  \draw[black!75] (v3) -- (v4) node[midway, below right, font=\scriptsize] {$e_5$};
+\end{tikzpicture}
+\caption*{(a) Diamond graph $G$ ($k=2$); cover $S=\{v_2, v_3\}$ shaded blue.}
+\end{minipage}
+\hfill
+\begin{minipage}[c]{0.63\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.78, transform shape, thick, ->]
+  % Inputs
+  \node[input] (x1) at (0, 2.4) {$x_1$};
+  \node[input] (x2) at (0, 0.8) {$x_2$};
+  \node[input] (x3) at (0, -0.8) {$x_3$};
+  \node[input] (x4) at (0, -2.4) {$x_4$};
+
+  % Compact hidden layer (show h_i^+ and h_i^-)
+  \node[hidden] (h1) at (2.8, 2.4) {$h_1^\pm$};
+  \node[hidden] (h2) at (2.8, 0.8) {$h_2^\pm$};
+  \node[hidden] (h3) at (2.8, -0.8) {$h_3^\pm$};
+  \node[hidden] (h4) at (2.8, -2.4) {$h_4^\pm$};
+
+  % Outputs
+  \node[output] (y0) at (6.4, 2.5) {$y_0$};
+  \node[output] (ys) at (6.4, 1.3) {$y_{\text{sz}}$};
+  \node[output] (e1) at (6.4, 0.2) {$y_{e_1}$};
+  \node[output] (e2) at (6.4, -0.7) {$y_{e_2}$};
+  \node[output] (e3) at (6.4, -1.6) {$y_{e_3}$};
+  \node[output] (e4) at (6.4, -2.5) {$y_{e_4}$};
+  \node[output] (e5) at (6.4, -3.4) {$y_{e_5}$};
+
+  \foreach \x/\h in {x1/h1, x2/h2, x3/h3, x4/h4} {
+    \draw (\x) -- (\h) node[midway, wlabel] {$1$};
+    \draw[nnvamber!85!black, dashed] (\h) -- (y0);
+    \draw[nnvgray] (\h) -- (ys);
+  }
+  % Edge coverage connections (weight +1 from h_u^+, h_v^+)
+  \draw[nnvblue!85!black] (h1) -- (e1); \draw[nnvblue!85!black] (h2) -- (e1);
+  \draw[nnvblue!85!black] (h1) -- (e2); \draw[nnvblue!85!black] (h3) -- (e2);
+  \draw[nnvblue!85!black] (h2) -- (e3); \draw[nnvblue!85!black] (h3) -- (e3);
+  \draw[nnvblue!85!black] (h2) -- (e4); \draw[nnvblue!85!black] (h4) -- (e4);
+  \draw[nnvblue!85!black] (h3) -- (e5); \draw[nnvblue!85!black] (h4) -- (e5);
+
+  \node[right=2pt, font=\scriptsize] at (y0.east) {$\le 0$ (tent)};
+  \node[right=2pt, font=\scriptsize] at (ys.east) {$\le 0$ ($b=-2$)};
+  \node[right=2pt, font=\scriptsize] at (e1.east) {$\ge 0$ ($b=-1$)};
+  \node[right=2pt, font=\scriptsize] at (e2.east) {$\ge 0$ ($b=-1$)};
+  \node[right=2pt, font=\scriptsize] at (e3.east) {$\ge 0$ ($b=-1$)};
+  \node[right=2pt, font=\scriptsize] at (e4.east) {$\ge 0$ ($b=-1$)};
+  \node[right=2pt, font=\scriptsize] at (e5.east) {$\ge 0$ ($b=-1$)};
+\end{tikzpicture}
+\caption*{(b) Constructed network $N_{G,2}$ (each $h_i^\pm$ denotes the pair $h_i^+, h_i^-$).}
+\end{minipage}
+\caption{Visualizing the \vcover{} reduction (\autoref{ex:vc}). Left: diamond graph $G$ with optimal vertex cover $S = \{v_2, v_3\}$. Right: 1-hidden-layer network $N_{G,2}$ encoding integrality ($y_0$), budget ($y_{\text{sz}}$), and all five edge constraints ($y_{e_1}, \dots, y_{e_5}$).}
+\label{fig:vc}
+\end{figure}
+
+\begin{example}[Worked \vcover{} Reduction]\label{ex:vc}
+Consider the 4-vertex, 5-edge diamond graph $G$ in~\autoref{fig:vc}(a).
+\begin{itemize}
+  \item \textbf{Valid vertex cover ($k = 2$, $S = \{v_2, v_3\}$, i.e., $x = (0, 1, 1, 0)$):} $y_0 = 0 \le 0$, $y_{\text{size}} = 2 - 2 = 0 \le 0$, and $y_{e_1} = 0, y_{e_2} = 0, y_{e_3} = 1, y_{e_4} = 0, y_{e_5} = 0$ (all $\ge 0$). Feasible.
+  \item \textbf{Half-integral LP relaxation ($k = 2$, $x = (0.5, 0.5, 0.5, 0.5)$):} This fractional point satisfies the budget ($y_{\text{size}} = 2 - 2 = 0$) and every edge constraint ($y_{e_r} = 0.5 + 0.5 - 1 = 0$), \emph{but} $y_0 = 4 \cdot 0.5 = 2.0 > 0$, immediately catching the invalid fractional cover.
+  \item \textbf{Infeasible budget ($k = 1$):} Every vertex in $G$ has degree at most $3$, so no single vertex can cover all five edges; hence $N_{G,1}$ has no feasible input in $[0, 1]^4$.
+\end{itemize}
+\end{example}
+
+\section{Comparison and Practical Implications}\label{sec:comparison}
+
+\begin{table}[t]
+\centering
+\caption{Comparison of the three polynomial-time reductions into feedforward ReLU networks (using the tent gadget $g(x_i) = \relu{x_i} - 2\relu{x_i - \frac{1}{2}}$). Single-output counts follow~\autoref{cor:single-out}.}
+\label{tab:compare}
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccl}
+\toprule
+\textbf{Source Problem} & \textbf{Layers} & \textbf{ReLUs (Multi / Single)} & \textbf{Weights} & \textbf{Strong $\NP$?} & \textbf{Primary Advantage} \\
+\midrule
+\tsat{} ($n$ vars, $k$ clauses) & $1$ (or $2$) & $2n$ / $2n + k$ & $\{-2, -1, 0, 1\}$ & Yes & Familiar; links to SAT/SMT \\
+\ilp{} ($n$ vars, $m$ rows) & $1$ (or $2$) & $2n$ / $2n + m$ & $A_{r,i} \cup \{-2, 0, 1\}$ & Yes ($A_{r,i}\in\{-1,0,1\}$) & Mirrors MILP NNV encoding \\
+\vcover{} ($n$ verts, $m$ edges) & $1$ (or $2$) & $2n$ / $2n + m + 1$ & $\{-2, 0, 1\}$ & Yes & Visual graph; constant weights \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\autoref{tab:compare} summarizes the structural properties of all three reductions under our unified tent gadget.
+
+\paragraph{What Each Reduction Reveals}
+Although all three reductions establish the same worst-case $\NP$-completeness barrier, each illuminates a different structural aspect of \nnvprob{}.
+\tsat{} casts ReLU activation patterns as Boolean truth assignments, making the connection to SAT/SMT verifiers such as \reluplex{}~\cite{katz2017reluplex} and DPLL(T)/CDCL-based verifiers such as \tool{}~\cite{duong2025neuralsat} immediate.
+\ilp{} treats the network directly as a system of linear inequalities plus binary integrality, showing why \nnvprob{} and MILP~\cite{tjeng2019evaluating} are effectively dual encodings of the same combinatorial core.
+\vcover{} replaces arbitrary matrices with sparse two-variable edge constraints and a single cardinality bound, visualizing why even networks with tiny constant weights ($\{-2, 0, 1\}$) remain strongly $\NP$-complete and cannot be solved in pseudo-polynomial time.
+
+\paragraph{Implications for Practical NNV Tools}
+All three reductions expose the exact same bottleneck faced by practical verifiers~\cite{wang2021beta,duong2025neuralsat}.
+At a high level, fast abstract domains (such as interval, zonotope, or triangle LP relaxations~\cite{singh2019abstract}) replace the sharp bend of $h_i^- = \relu{x_i - \frac{1}{2}}$ with a convex triangle enclosing it.
+Once that bend is relaxed into a convex set, the convex hull of the tent function $g(x_i)$ on $[0, 1]$ contains the entire segment $y = 0$, so $g(x_i) \le 0$ relaxes to a trivially feasible region containing fractional points such as $x_i = 0.5$.
+As a result, complete verifiers have no choice but to \emph{branch} on the unstable neurons $h_i^-$---which directly corresponds to branching on binary variables in MILP or deciding Boolean variables in SAT/SMT.
+
+\section{Mechanization in \lean{}}\label{sec:lean}
+
+History shows that hand-written NNV complexity proofs are prone to subtle real-arithmetic bugs~\cite{salzer2023reachability}.
+To make sure every gadget, edge case, and equivalence proof in this paper is airtight, we mechanized the \nnvprob{} model, the tent discretization lemma, the single-output collapse, and all three reductions in \lean{}~\cite{demoura2021lean4} (\code{v4.36.0}).
+
+\paragraph{Zero-Dependency Design}
+A common barrier to inspecting formal proofs is heavyweight setup (e.g., downloading multi-gigabyte libraries such as Mathlib).
+Instead, our entire formalization relies strictly on the \lean{} standard library over exact rational numbers (\code{Rat}) together with \lean{}'s built-in \code{grind} decision procedure for rational linear arithmetic.
+The complete development spans 914 lines of \lean{} across five files and builds cleanly from scratch with \code{lake build} in 1.34\,s with zero warnings and zero \code{sorry} placeholders, making it easy for readers and students to clone, run, and audit directly.
+
+\paragraph{Core \nnvprob{} Model and Tent Gadget (\code{ReLUNNV.lean}, 332 LOC)}
+At a high level, we mirror \autoref{def:fnn}--\autoref{def:nnv} directly in \lean{}'s type system: a 1-hidden-layer network \code{FNN1 n h m} stores rational weight matrices \code{w1}, \code{w2} and bias vectors \code{b1}, \code{b2}, evaluated using \code{relu x := if 0 <= x then x else 0} and exact finite sums \code{finSum} over \code{Fin}.
+An \code{NNVInstance} pairs a network with the unit-box precondition \code{InUnitBox x} ($x \in [0, 1]^n$) and a uniform upper-bound target $\forall o, N(x)_o \le 0$; any lower-bound constraint $y \ge c$ is absorbed into $c - y \le 0$ by negating the output row and bias.
+
+\begin{lstlisting}
+structure FNN1 (n h m : Nat) where
+  w1 : Fin h → Fin n → Rat;  b1 : Fin h → Rat
+  w2 : Fin m → Fin h → Rat;  b2 : Fin m → Rat
+
+def Feasible (inst : NNVInstance) : Prop :=
+  ∃ x : Fin inst.n → Rat, InUnitBox x ∧ ∀ o : Fin inst.m, inst.net.eval x o ≤ 0
+
+theorem tentSum_le_zero_iff {n : Nat} {x : Fin n → Rat} (hbox : InUnitBox x) :
+    finSum (fun i => tent (x i)) ≤ 0 ↔ ∀ i, x i = 0 ∨ x i = 1
+\end{lstlisting}
+
+\noindent
+Using the shared $2n$-neuron hidden layer (\code{tentW1}, \code{tentB1}), we prove two reusable evaluation lemmas: \code{tentOut\_eval} shows that output row \code{tentOutW} evaluates to $\sum_i \texttt{tent}(x_i)$ exactly, and \code{linearOut\_eval} shows that any linear row \code{linearOutW coeff} reading only the even neurons $h_i^+ = \relu{x_i}$ evaluates to $\sum_i \texttt{coeff}_i x_i + b$ on $[0, 1]^n$.
+These two lemmas factor out all matrix-indexing arithmetic once, so each reduction module only needs to connect its source problem to linear constraints over $\{0, 1\}^n$.
+We also prove \autoref{cor:single-out} as \code{single\_output\_collapse}, establishing $y_0 + \sum_r \relu{y_r} \le 0 \iff y_0 = 0 \land \forall r, y_r \le 0$ whenever $y_0 \ge 0$.
+
+\paragraph{Mechanizing the Three Reductions}
+Building on \code{ReLUNNV.lean}, we formalize each reduction in its own standalone module and verify the worked examples from \autoref{sec:3sat}--\autoref{sec:vc}:
+\begin{itemize}
+  \item \textbf{Reduction I: \tsat{} (\code{ThreeSAT.lean}, 210 LOC).}
+  We define \code{Literal}, \code{Clause3}, \code{Formula3SAT}, and \code{Satisfiable3SAT} over Boolean assignments (\code{Fin n} $\to$ \code{Bool}), and build \code{reduce3SAT} with $2n$ hidden neurons and $k + 1$ outputs ($o = 0$ for the tent penalty, $o = j + 1$ for $1 - (\hat{\ell}_{j,1} + \hat{\ell}_{j,2} + \hat{\ell}_{j,3}) \le 0$).
+  Formalization forced one clean generalization over typical pen-and-paper proofs: rather than assuming the three literals in a clause have distinct variables, \code{clauseCoeff} sums per-literal coefficients \code{litCoeff} for each variable $i$, so repeated variables (e.g., $x_1 \lor \neg x_1 \lor x_2$) work automatically without extra preconditions.
+  We prove the equivalence \code{reduce3SAT\_correct} (\code{Satisfiable3SAT} $\Phi \leftrightarrow$ \code{Feasible (reduce3SAT} $\Phi$\code{)}), the size bound \code{reduce3SAT\_size}, and the concrete witness \code{ex1\_feasible} matching~\autoref{ex:3sat}.
+  \item \textbf{Reduction II: \ilp{} (\code{ZeroOneILP.lean}, 119 LOC).}
+  We define \code{ILPInstance n m} with rational matrix $A$ and vector $b$, and \code{FeasibleILP} asking for $x \in \{0, 1\}^n$ with $Ax \le b$.
+  Because rows of $A$ plug directly into \code{linearOutW (inst.A r)} with bias $-b_r$, \code{ZeroOneILP.lean} is the shortest reduction module (119 lines), needing no Boolean-to-arithmetic literal layer.
+  We prove \code{reduceILP\_correct} (\code{FeasibleILP inst} $\leftrightarrow$ \code{Feasible (reduceILP inst)}), along with \code{reduceILP\_size} and \code{ex2\_feasible} (\autoref{ex:ilp}).
+  \item \textbf{Reduction III: \vcover{} (\code{VertexCover.lean}, 234 LOC).}
+  We model graphs as \code{Graph n m} with \code{edges : Fin m $\to$ Fin n $\times$ Fin n}, define subset cardinality recursively via \code{finCount : (Fin n $\to$ Bool) $\to$ Nat}, and prove \code{finCount\_eq\_finSum} linking exact natural-number cardinality to rational sums over $\{0, 1\}$.
+  The reduction \code{reduceVC G k} uses $2n$ hidden neurons and $m + 2$ outputs: tent penalty ($o = 0$), budget $\sum x_v - k \le 0$ ($o = 1$), and edge coverage $1 - x_u - x_v \le 0$ ($o = e + 2$).
+  Summing both endpoint indicators in \code{edgeCoeff} handles self-loops ($u = v$) cleanly without requiring a looplessness assumption.
+  We prove \code{reduceVC\_correct}, \code{reduceVC\_size}, and \code{reduceVC\_weights\_bounded} (first-layer weights in $\{0, 1\}$, second-layer weights in $\{-2, -1, 0, 1\}$).
+  To confirm our definitions are non-vacuous in both directions (i.e., \code{Feasible} is neither trivially true nor trivially false), we verify both \code{ex3\_feasible\_k2} ($k = 2$, feasible) and \code{ex3\_infeasible\_k1} ($k = 1$, infeasible) on the diamond graph of~\autoref{ex:vc}.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Summary of the zero-dependency \lean{} (\code{v4.36.0}) mechanization. Clean \code{lake build} time: 1.34\,s; zero \code{sorry}, zero warnings.}
+\label{tab:lean}
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrll}
+\toprule
+\textbf{Module} & \textbf{LOC} & \textbf{Key Mechanized Theorems} & \textbf{Verified Examples} \\
+\midrule
+\texttt{ReLUNNV.lean} & 332 & \texttt{tentSum\_le\_zero\_iff}, \texttt{tentOut\_eval}, \texttt{linearOut\_eval}, \texttt{single\_output\_collapse} & --- \\
+\texttt{ThreeSAT.lean} & 210 & \texttt{reduce3SAT\_correct}, \texttt{reduce3SAT\_size} & \texttt{ex1\_feasible} (\autoref{ex:3sat}) \\
+\texttt{ZeroOneILP.lean} & 119 & \texttt{reduceILP\_correct}, \texttt{reduceILP\_size} & \texttt{ex2\_feasible} (\autoref{ex:ilp}) \\
+\texttt{VertexCover.lean} & 234 & \texttt{reduceVC\_correct}, \texttt{reduceVC\_size}, \texttt{reduceVC\_weights\_bounded} & \texttt{ex3\_feasible\_k2}, \texttt{ex3\_infeasible\_k1} (\autoref{ex:vc}) \\
+\texttt{NNVComplexity.lean} & 19 & Root import and \texttt{\#print axioms} audit & --- \\
+\midrule
+\textbf{Total} & \textbf{914} & \multicolumn{2}{l}{Axioms: \texttt{[propext, Classical.choice, Quot.sound]} only (zero \texttt{sorryAx})} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\paragraph{Axiom Audit and Complexity-Library Bridge}
+\autoref{tab:lean} summarizes all five modules.
+Running \code{\#print axioms} in \code{NNVComplexity.lean} confirms that all six core theorems depend exclusively on \lean{}'s three standard foundational axioms (\code{propext}, \code{Classical.choice}, \code{Quot.sound}), with zero \code{sorryAx} and zero custom axioms.
+Because the reduction functions, equivalence theorems, and explicit linear size bounds are completely self-contained, they can be plugged directly into a \lean{} complexity-theory library (e.g., \cslib{}) to obtain an end-to-end Turing-machine $\NP$-completeness theorem without modifying any of our algebraic proofs.
+
+\section{Related Work}\label{sec:related}
+
+Katz et al.~\cite{katz2017reluplex} gave the first widely cited $\NP$-completeness proof for ReLU-based NNV via \tsat{}, and Weng et al.~\cite{weng2018towards} proved $\NP$-hardness of computing exact $\ell_p$ robustness bounds for ReLU networks.
+S\"alzer and Lange~\cite{salzer2021reachability,salzer2023reachability} uncovered discretization and witness-size gaps in early proofs, repaired both bounds, and showed $\NP$-completeness even for single-hidden-layer networks with $\{-1, 0, 1\}$ weights.
+On the algorithmic side, MILP formulations~\cite{tjeng2019evaluating}, abstract interpretation~\cite{singh2019abstract}, and Branch-and-Bound verifiers such as \crown{}~\cite{wang2021beta} and \tool{}~\cite{duong2025neuralsat} confront this $\NP$-hardness barrier in practice.
+In contrast to prior complexity papers, which focus on one hand-written reduction (typically \tsat{}), our paper unifies three distinct reductions---\tsat{}, \ilp{}, and \vcover{}---under one 1-ReLU tent gadget, connects each to practical NNV solver paradigms, and backs all three with a zero-dependency \lean{} mechanization.
+
+\section{Conclusion}\label{sec:conclusion}
+
+Understanding why ReLU neural network verification is $\NP$-complete requires more than checking a single formula encoding: viewing \nnvprob{} through \tsat{}, \ilp{}, and \vcover{} connects its worst-case complexity directly to SAT/SMT splitting, MILP/LP relaxations, and constant-weight graph constraints.
+By isolating Boolean discretization into a single 1-ReLU tent gadget $g(x_i) = \relu{x_i} - 2\relu{x_i - \frac{1}{2}}$, all three reductions fit cleanly into one hidden layer without fractional phantom solutions, and all three proofs compile with zero dependencies and zero \code{sorry} in 914 lines of \lean{}.
+We hope this unified treatment and lightweight mechanization serve both as an accessible teaching resource for NNV and as a trustworthy starting point for formalizing complexity results for richer architectures (e.g., Transformers and non-ReLU activations).
+
+{\small
+\bibliographystyle{abbrv}
+\bibliography{paper}
+}
+
+\end{document}
