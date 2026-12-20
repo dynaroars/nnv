@@ -105,6 +105,7 @@
   flowboxdark/.style={flowbox, draw=nnvblue!80!black, fill=nnvblue!16, font=\small\sffamily\bfseries},
   flowterm/.style={ellipse, draw=black!80, fill=white, thick, minimum width=1.4cm, minimum height=0.72cm, align=center, font=\small\sffamily},
   flowarrow/.style={->, thick, draw=black!80},
+  wlabel/.style={fill=white, inner sep=1.5pt, font=\footnotesize},
 }
 
 \newcommand{\prooftreefig}[1]{%
@@ -485,58 +486,45 @@ Part~IV examines modern verification algorithms (\neuralsat{} and \reluplex{}) a
 
 
 \newcommand{\proofnet}[1]{
-\begin{tikzpicture}[scale=#1,every node/.style={scale=#1},->,semithick]
-  % Styles
-
-
+\begin{tikzpicture}[scale=#1, every node/.style={scale=#1}, ->, thick]
   % Nodes
-  \node[input]  (x1) at (0,1) {$x_1$};
-  \node[input]  (x2) at (0,-1) {$x_2$};
+  \node[input]  (x1) at (0, 1.1) {$x_1$};
+  \node[input]  (x2) at (0, -1.1) {$x_2$};
 
-  \node[hidden] (v1) at (2.5,1) {$v_1$};
-  \node[hidden] (v2) at (2.5,-1)   {$v_2$};
-  \node[hidden] (v3) at (5,1) {$v_3$};
-  \node[hidden] (v4) at (5,-1) {$v_4$};
+  \node[hidden] (v1) at (2.6, 1.1) {$v_1$};
+  \node[hidden] (v2) at (2.6, -1.1) {$v_2$};
+  \node[hidden] (v3) at (5.2, 1.1) {$v_3$};
+  \node[hidden] (v4) at (5.2, -1.1) {$v_4$};
 
-  \node[output] (y1) at (7.5,1) {$y_1$};
-  \node[output] (y2) at (7.5,-1) {$y_2$};
+  \node[output] (y1) at (7.8, 1.1) {$y_1$};
+  \node[output] (y2) at (7.8, -1.1) {$y_2$};
 
-  % Edges with weights
-  % x1 to hidden
-  \draw (x1) -- (v1) node[midway,above] {$-0.5$};
+  % x1, x2 to hidden 1
+  \draw (x1) -- (v1) node[midway, wlabel] {$-0.5$};
+  \draw (x1) -- (v2) node[pos=0.25, wlabel] {$0.3$};
+  \draw (x2) -- (v1) node[pos=0.25, wlabel] {$0.2$};
+  \draw (x2) -- (v2) node[midway, wlabel] {$0.2$};
 
+  % hidden 1 to hidden 2
+  \draw (v1) -- (v3) node[midway, wlabel] {$-0.9$};
+  \draw (v1) -- (v4) node[pos=0.25, wlabel] {$0.6$};
+  \draw (v2) -- (v3) node[pos=0.25, wlabel] {$0.6$};
+  \draw (v2) -- (v4) node[midway, wlabel] {$0.9$};
 
-  \draw (x1) -- (v2) node[near end,below] {$0.3$};
-
-  % x2 to hidden
-  \draw (x2) -- (v2) node[midway,below] {$0.2$};
-  \draw (x2) -- (v1) node[near end,above] {$0.2$};
-
-
-  % hidden layer connections
-  \draw (v1) -- (v3) node[midway,above] {$-0.9$};
-
-  \draw (v1) -- (v4) node[near end,below] {$0.6$};
-
-
-  \draw (v2) -- (v4) node[midway,below] {$0.9$};
-  \draw (v2) -- (v3) node[near end,above] {$0.6$};
-
-  % hidden to outputs
-  \draw (v3) -- (y1) node[midway,above] {$-0.1$};
-  \draw (v3) -- (y2) node[near end,below] {$-0.3$};
-  \draw (v4) -- (y1) node[near end,above] {$0.2$};
-  \draw (v4) -- (y2) node[midway,below] {$0.5$};
+  % hidden 2 to outputs
+  \draw (v3) -- (y1) node[midway, wlabel] {$-0.1$};
+  \draw (v3) -- (y2) node[pos=0.25, wlabel] {$-0.3$};
+  \draw (v4) -- (y1) node[pos=0.25, wlabel] {$0.2$};
+  \draw (v4) -- (y2) node[midway, wlabel] {$0.5$};
 
   % biases
-  \node[above] at (v1.north) {$-0.5$};
-  \node[above] at (v3.north) {$0.2$};
-  \node[above] at (y1.north) {$-0.4$};
+  \node[above=2pt, font=\footnotesize] at (v1.north) {$-0.5$};
+  \node[above=2pt, font=\footnotesize] at (v3.north) {$0.2$};
+  \node[above=2pt, font=\footnotesize] at (y1.north) {$-0.4$};
 
-  \node[below] at (v2.south) {$0.3$};
-  \node[below] at (v4.south) {$-0.1$};
-  \node[below] at (y2.south) {$-0.5$};
-
+  \node[below=2pt, font=\footnotesize] at (v2.south) {$0.3$};
+  \node[below=2pt, font=\footnotesize] at (v4.south) {$-0.1$};
+  \node[below=2pt, font=\footnotesize] at (y2.south) {$-0.5$};
 \end{tikzpicture}
 }
 
@@ -632,63 +620,53 @@ where \(n\) is the number of input neurons and \(m\) is the number of output neu
 % \end{example}
 
 \newcommand{\mydnn}[1]{
-\begin{tikzpicture}[scale=#1, transform shape, semithick, ->]
-    % Input nodes
-    \node[input] (x1) at (0,1)  {$x_1$};
-    \node[input] (x2) at (0,-1) {$x_2$};
+\begin{tikzpicture}[scale=#1, transform shape, thick, ->]
+    \node[input] (x1) at (0, 1.1) {$x_1$};
+    \node[input] (x2) at (0, -1.1) {$x_2$};
 
-    % Hidden layer
-    \node[hidden] (x3) at (2.8,1) {$x_3$};
-    \node[hidden] (x4) at (2.8,-1) {$x_4$};
+    \node[hidden] (x3) at (2.8, 1.1) {$x_3$};
+    \node[hidden] (x4) at (2.8, -1.1) {$x_4$};
 
-    % Output layer node (centered horizontally)
-    \node[output] (x5) at (5,0) {$x_5$};
+    \node[output] (x5) at (5.4, 0) {$x_5$};
 
-    % Connections with weights
-    \draw (x1) -- (x3) node[midway, above] {$-0.5$} ;
-    \draw (x1) -- (x4) node[near end, below] {$0.5$} ;
-    \draw (x2) -- (x3) node[near end, above] {$0.5$} ;
-    \draw (x2) -- (x4) node[midway, below] {$-0.5$} ;
-    \draw (x3) -- (x5) node[midway, below] {$-1.0$};
-    \draw (x4) -- (x5) node[midway, below] {$1.0$};
+    \draw (x1) -- (x3) node[midway, wlabel] {$-0.5$};
+    \draw (x1) -- (x4) node[pos=0.25, wlabel] {$0.5$};
+    \draw (x2) -- (x3) node[pos=0.25, wlabel] {$0.5$};
+    \draw (x2) -- (x4) node[midway, wlabel] {$-0.5$};
+    \draw (x3) -- (x5) node[midway, wlabel] {$-1.0$};
+    \draw (x4) -- (x5) node[midway, wlabel] {$1.0$};
 
-    % Output weights under x3, x4, x5 (biases)
-    \node[above] at (x3.north) {$+1.0$};
-    \node[below] at (x4.south) {$-1.0$};
-    \node[above] at (x5.north) {$-1.0$};
+    \node[above=2pt, font=\footnotesize] at (x3.north) {$+1.0$};
+    \node[below=2pt, font=\footnotesize] at (x4.south) {$-1.0$};
+    \node[above=2pt, font=\footnotesize] at (x5.north) {$-1.0$};
 \end{tikzpicture}
 }
 
 
 \newcommand{\mydnntwo}[1]{
-\begin{tikzpicture}[scale=#1, transform shape, semithick, ->]
-    % Input nodes
-    \node[input] (x1) at (0,1)  {$x_1$};
-    \node[input] (x2) at (0,-1) {$x_2$};
+\begin{tikzpicture}[scale=#1, transform shape, thick, ->]
+    \node[input] (x1) at (0, 1.1) {$x_1$};
+    \node[input] (x2) at (0, -1.1) {$x_2$};
 
-    % Hidden layer
-    \node[hidden] (x3) at (2.8,1) {$x_3$};
-    \node[hidden] (x4) at (2.8,-1) {$x_4$};
+    \node[hidden] (x3) at (2.8, 1.1) {$x_3$};
+    \node[hidden] (x4) at (2.8, -1.1) {$x_4$};
 
-    % Output layer node (centered horizontally)
-    \node[output] (x5) at (5,1) {$x_5$};
-    \node[output] (x6) at (5,-1) {$x_6$};
+    \node[output] (x5) at (5.6, 1.1) {$x_5$};
+    \node[output] (x6) at (5.6, -1.1) {$x_6$};
 
-    % Connections with weights
-    \draw (x1) -- (x3) node[midway, above] {$-0.7$} ;
-    \draw (x1) -- (x4) node[near end, below] {$1.2$} ;
-    \draw (x2) -- (x3) node[near end, above] {$0.3$} ;
-    \draw (x2) -- (x4) node[midway, below] {$-0.5$} ;
-    \draw (x3) -- (x5) node[midway, above] {$-2.0$};
-    \draw (x4) -- (x5) node[near end, above] {$3.0$};
-    \draw (x3) -- (x6) node[near end, below] {$-1.8$};
-    \draw (x4) -- (x6) node[midway, below] {$0.7$};
+    \draw (x1) -- (x3) node[midway, wlabel] {$-0.7$};
+    \draw (x1) -- (x4) node[pos=0.25, wlabel] {$1.2$};
+    \draw (x2) -- (x3) node[pos=0.25, wlabel] {$0.3$};
+    \draw (x2) -- (x4) node[midway, wlabel] {$-0.5$};
+    \draw (x3) -- (x5) node[midway, wlabel] {$-2.0$};
+    \draw (x3) -- (x6) node[pos=0.25, wlabel] {$-1.8$};
+    \draw (x4) -- (x5) node[pos=0.25, wlabel] {$3.0$};
+    \draw (x4) -- (x6) node[midway, wlabel] {$0.7$};
 
-    % Biases
-    \node[above] at (x3.north) {$.8$};
-    \node[below] at (x4.south) {$-2.0$};
-    \node[above] at (x5.north) {$-1.2$};
-    \node[below] at (x6.south) {$-.3$};
+    \node[above=2pt, font=\footnotesize] at (x3.north) {$0.8$};
+    \node[below=2pt, font=\footnotesize] at (x4.south) {$-2.0$};
+    \node[above=2pt, font=\footnotesize] at (x5.north) {$-1.2$};
+    \node[below=2pt, font=\footnotesize] at (x6.south) {$-0.3$};
 \end{tikzpicture}
 }
 
@@ -2215,7 +2193,8 @@ Given any 3-SAT formula $\Phi = C_1 \land C_2 \land \dots \land C_k$ over Boolea
 Because the number of neurons in $N_\Phi$ is linear in the number of variables and clauses of $\Phi$, this reduction runs in polynomial time, establishing \NP{}-completeness of ReLU-based NNV. \sorry{}
 
 \paragraph{Hardness Even for Minimal Networks (S\"alzer and Lange~\cite{salzer2023reachability})}
-Follow-up work by S\"alzer and Lange~\cite{salzer2023reachability} examined early complexity proofs, repaired technical edge cases in the specification assumptions, and proved an even sharper result: reachability remains \NP{}-complete even for the simplest ReLU networks with just a \emph{single hidden layer}, a single output neuron, and weights restricted to $\{-1, 0, 1\}$.
+Follow-up work by S\"alzer and Lange~\cite{salzer2023reachability} pointed out technical flaws in Katz et al.'s original proof---most notably, its continuous-to-discrete variable encoding allowed unintended fractional (``phantom'') real-valued solutions that did not correspond to valid Boolean assignments, and its \NP{} membership argument needed a tighter polynomial-size witness bound.
+They repaired both the upper- and lower-bound proofs and established an even sharper result: reachability remains \NP{}-complete even for the simplest ReLU networks with just a \emph{single hidden layer}, a single output neuron, and weights restricted to $\{-1, 0, 1\}$.
 In other words, the hardness of NNV is not caused by deep architectures or complex weights---it is already inherent in a single layer of ReLU neurons. \sorry{}
 
 \begin{problem}[Checking the 3-SAT Clause Gadget]\label{prob:3sat-gadget}
@@ -6741,27 +6720,21 @@ If \reluplex{} explores all possible pivoting options without finding any feasib
 
 
 \newcommand{\mydnnthree}[1]{
-\begin{tikzpicture}[scale=#1, transform shape, semithick, ->]
-    % Input nodes
-    \node[input] (x1) at (0,1)  {$x_1$};
-    \node[input] (x2) at (0,-1) {$x_2$};
+\begin{tikzpicture}[scale=#1, transform shape, thick, ->]
+    \node[input] (x1) at (0, 1.1) {$x_1$};
+    \node[input] (x2) at (0, -1.1) {$x_2$};
 
-    % Hidden layer
-    \node[hidden] (x3) at (2.8,1) {$x_3$};
-    \node[hidden] (x4) at (2.8,-1) {$x_4$};
+    \node[hidden] (x3) at (2.8, 1.1) {$x_3$};
+    \node[hidden] (x4) at (2.8, -1.1) {$x_4$};
 
-    % Output layer node (centered horizontally)
-    \node[output] (x5) at (5,0) {$x_5$};
+    \node[output] (x5) at (5.4, 0) {$x_5$};
 
-    % Connections with weights
-    \draw (x1) -- (x3) node[midway, above] {$1.0$} ;
-    \draw (x1) -- (x4) node[near end, below] {$1.0$} ;
-    \draw (x2) -- (x3) node[near end, above] {$-1.0$} ;
-    \draw (x2) -- (x4) node[midway, below] {$1.0$} ;
-    \draw (x3) -- (x5) node[midway, below] {$0.5$};
-    \draw (x4) -- (x5) node[midway, below] {$-0.2$};
-
-
+    \draw (x1) -- (x3) node[midway, wlabel] {$1.0$};
+    \draw (x1) -- (x4) node[pos=0.25, wlabel] {$1.0$};
+    \draw (x2) -- (x3) node[pos=0.25, wlabel] {$-1.0$};
+    \draw (x2) -- (x4) node[midway, wlabel] {$1.0$};
+    \draw (x3) -- (x5) node[midway, wlabel] {$0.5$};
+    \draw (x4) -- (x5) node[midway, wlabel] {$-0.2$};
 \end{tikzpicture}
 }
 
