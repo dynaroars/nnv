@@ -717,15 +717,48 @@ As a result, complete verifiers have no choice but to \emph{branch} on the unsta
 
 History shows that hand-written NNV complexity proofs are prone to subtle real-arithmetic bugs~\cite{salzer2023reachability}.
 To make sure every gadget, edge case, and equivalence proof in this paper is airtight, we mechanized the \nnvprob{} model, the tent discretization lemma, the single-output collapse, and all three reductions in \lean{}~\cite{demoura2021lean4} (\code{v4.36.0}).
+The complete development spans 914 lines and 37 theorems across five files (\autoref{tab:lean}), building from scratch in 1.34\,s with zero warnings or \code{sorry}.
 
-\paragraph{Zero-Dependency Design}
-A common barrier to inspecting formal proofs is heavyweight setup (e.g., downloading multi-gigabyte libraries such as Mathlib).
-Instead, our entire formalization relies strictly on the \lean{} standard library over exact rational numbers (\code{Rat}) together with \lean{}'s built-in \code{grind} decision procedure for rational linear arithmetic.
-The complete development spans 914 lines of \lean{} across five files and builds cleanly from scratch with \code{lake build} in 1.34\,s with zero warnings and zero \code{sorry} placeholders, making it easy for readers and students to clone, run, and audit directly.
+\begin{table}[t]
+\centering
+\caption{Summary of the zero-dependency \lean{} (\code{v4.36.0}) mechanization (914 LOC, 37 theorems). Clean \code{lake build} time: 1.34\,s; zero \code{sorry}, zero warnings.}
+\label{tab:lean}
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrll}
+\toprule
+\textbf{Module} & \textbf{LOC} & \textbf{Thms} & \textbf{Key Mechanized Theorems} & \textbf{Verified Examples} \\
+\midrule
+\texttt{ReLUNNV.lean} & 332 & 20 & \texttt{tentSum\_le\_zero\_iff}, \texttt{tentOut\_eval}, \texttt{linearOut\_eval}, \texttt{single\_output\_collapse} & --- \\
+\texttt{ThreeSAT.lean} & 210 & 7 & \texttt{reduce3SAT\_correct}, \texttt{reduce3SAT\_size} & \texttt{ex1\_feasible} (\autoref{ex:3sat}) \\
+\texttt{ZeroOneILP.lean} & 119 & 3 & \texttt{reduceILP\_correct}, \texttt{reduceILP\_size} & \texttt{ex2\_feasible} (\autoref{ex:ilp}) \\
+\texttt{VertexCover.lean} & 234 & 7 & \texttt{reduceVC\_correct}, \texttt{reduceVC\_size}, \texttt{reduceVC\_weights\_bounded} & \texttt{ex3\_feasible\_k2}, \texttt{ex3\_infeasible\_k1} (\autoref{ex:vc}) \\
+\texttt{NNVComplexity.lean} & 19 & 0 & Root import and \texttt{\#print axioms} audit & --- \\
+\midrule
+\textbf{Total} & \textbf{914} & \textbf{37} & \multicolumn{2}{l}{Axioms: \texttt{[propext, Classical.choice, Quot.sound]} only (zero \texttt{sorryAx})} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
 
-\paragraph{Core \nnvprob{} Model and Tent Gadget (\code{ReLUNNV.lean}, 332 LOC)}
-At a high level, we mirror \autoref{def:fnn}--\autoref{def:nnv} directly in \lean{}'s type system: a 1-hidden-layer network \code{FNN1 n h m} stores rational weight matrices \code{w1}, \code{w2} and bias vectors \code{b1}, \code{b2}, evaluated using \code{relu x := if 0 <= x then x else 0} and exact finite sums \code{finSum} over \code{Fin}.
-An \code{NNVInstance} pairs a network with the unit-box precondition \code{InUnitBox x} ($x \in [0, 1]^n$) and a uniform upper-bound target $\forall o, N(x)_o \le 0$; any lower-bound constraint $y \ge c$ is absorbed into $c - y \le 0$ by negating the output row and bias.
+\paragraph{Key Proof-Engineering Decisions}
+Formal proofs are often published as opaque code dumps; here we highlight four design choices that keep our mechanization short, readable, and easy for readers to audit:
+\begin{itemize}
+  \item \textbf{Zero external dependencies (\code{Rat} + \code{grind}).}
+  Rather than pulling in multi-gigabyte libraries such as Mathlib to work over $\mathbb{R}$, we formalize networks over exact rationals (\code{Rat}) using only the \lean{} standard library and its built-in \code{grind} linear-arithmetic decision procedure.
+  For rational-weight ReLU networks, feasibility over $\mathbb{R}$ and $\mathbb{Q}$ coincide (and the tent gadget forces $\{0, 1\}^n$ anyway), so we keep exactness while keeping clean builds under two seconds.
+  \item \textbf{Factoring out the shared $2n$-ReLU hidden layer once.}
+  All three reductions place $h_i^+ = \relu{x_i}$ at even index $2i$ and $h_i^- = \relu{x_i - \frac{1}{2}}$ at odd index $2i + 1$.
+  Proving two reusable evaluators once in \code{ReLUNNV.lean}---\code{tentOut\_eval} (output $0$ equals $\sum_i \texttt{tent}(x_i)$) and \code{linearOut\_eval} (any linear row on even neurons equals $\sum_i \texttt{coeff}_i x_i + b$ on $[0, 1]^n$)---isolates all \code{Fin (2 * n)} index arithmetic in one place so the reduction modules stay concise.
+  \item \textbf{Uniform $\le 0$ output convention.}
+  Every output constraint is normalized to $N(x)_o \le 0$ (rewriting lower bounds $y \ge c$ as $c - y \le 0$ via negated weights and biases), letting one \code{Feasible} predicate cover all three reductions without extra output-matrix boilerplate.
+  \item \textbf{Summing per-item coefficients to drop edge-case preconditions.}
+  Instead of assuming distinct variables inside a 3-SAT clause or loopless graphs ($u \neq v$) in \vcover{}, \code{clauseCoeff} sums the three single-literal coefficients per variable and \code{edgeCoeff} sums both endpoint indicators.
+  The exact linear evaluation identities then hold unconditionally via \code{finSum\_add} and \code{finSum\_single}, handling repeated literals and self-loops automatically.
+\end{itemize}
+
+\paragraph{Core Model and Reduction Modules}
+We mirror \autoref{def:fnn}--\autoref{def:nnv} directly as a dependent structure \code{FNN1 n h m} storing rational weights \code{w1}, \code{w2} and biases \code{b1}, \code{b2}, evaluated with \code{relu x := if 0 <= x then x else 0} and exact finite sums \code{finSum}:
 
 \begin{lstlisting}
 structure FNN1 (n h m : Nat) where
@@ -740,55 +773,24 @@ theorem tentSum_le_zero_iff {n : Nat} {x : Fin n → Rat} (hbox : InUnitBox x) :
 \end{lstlisting}
 
 \noindent
-Using the shared $2n$-neuron hidden layer (\code{tentW1}, \code{tentB1}), we prove two reusable evaluation lemmas: \code{tentOut\_eval} shows that output row \code{tentOutW} evaluates to $\sum_i \texttt{tent}(x_i)$ exactly, and \code{linearOut\_eval} shows that any linear row \code{linearOutW coeff} reading only the even neurons $h_i^+ = \relu{x_i}$ evaluates to $\sum_i \texttt{coeff}_i x_i + b$ on $[0, 1]^n$.
-These two lemmas factor out all matrix-indexing arithmetic once, so each reduction module only needs to connect its source problem to linear constraints over $\{0, 1\}^n$.
-We also prove \autoref{cor:single-out} as \code{single\_output\_collapse}, establishing $y_0 + \sum_r \relu{y_r} \le 0 \iff y_0 = 0 \land \forall r, y_r \le 0$ whenever $y_0 \ge 0$.
-
-\paragraph{Mechanizing the Three Reductions}
-Building on \code{ReLUNNV.lean}, we formalize each reduction in its own standalone module and verify the worked examples from \autoref{sec:3sat}--\autoref{sec:vc}:
+\code{ReLUNNV.lean} (332 LOC, 20 theorems) also proves \autoref{cor:single-out} as \code{single\_output\_collapse}.
+Building on these evaluators, each reduction lives in its own standalone file:
+{\emergencystretch=2em
 \begin{itemize}
-  \item \textbf{Reduction I: \tsat{} (\code{ThreeSAT.lean}, 210 LOC).}
-  We define \code{Literal}, \code{Clause3}, \code{Formula3SAT}, and \code{Satisfiable3SAT} over Boolean assignments (\code{Fin n} $\to$ \code{Bool}), and build \code{reduce3SAT} with $2n$ hidden neurons and $k + 1$ outputs ($o = 0$ for the tent penalty, $o = j + 1$ for $1 - (\hat{\ell}_{j,1} + \hat{\ell}_{j,2} + \hat{\ell}_{j,3}) \le 0$).
-  Formalization forced one clean generalization over typical pen-and-paper proofs: rather than assuming the three literals in a clause have distinct variables, \code{clauseCoeff} sums per-literal coefficients \code{litCoeff} for each variable $i$, so repeated variables (e.g., $x_1 \lor \neg x_1 \lor x_2$) work automatically without extra preconditions.
-  We prove the equivalence \code{reduce3SAT\_correct} (\code{Satisfiable3SAT} $\Phi \leftrightarrow$ \code{Feasible (reduce3SAT} $\Phi$\code{)}), the size bound \code{reduce3SAT\_size}, and the concrete witness \code{ex1\_feasible} matching~\autoref{ex:3sat}.
-  \item \textbf{Reduction II: \ilp{} (\code{ZeroOneILP.lean}, 119 LOC).}
-  We define \code{ILPInstance n m} with rational matrix $A$ and vector $b$, and \code{FeasibleILP} asking for $x \in \{0, 1\}^n$ with $Ax \le b$.
-  Because rows of $A$ plug directly into \code{linearOutW (inst.A r)} with bias $-b_r$, \code{ZeroOneILP.lean} is the shortest reduction module (119 lines), needing no Boolean-to-arithmetic literal layer.
-  We prove \code{reduceILP\_correct} (\code{FeasibleILP inst} $\leftrightarrow$ \code{Feasible (reduceILP inst)}), along with \code{reduceILP\_size} and \code{ex2\_feasible} (\autoref{ex:ilp}).
-  \item \textbf{Reduction III: \vcover{} (\code{VertexCover.lean}, 234 LOC).}
-  We model graphs as \code{Graph n m} with \code{edges : Fin m $\to$ Fin n $\times$ Fin n}, define subset cardinality recursively via \code{finCount : (Fin n $\to$ Bool) $\to$ Nat}, and prove \code{finCount\_eq\_finSum} linking exact natural-number cardinality to rational sums over $\{0, 1\}$.
-  The reduction \code{reduceVC G k} uses $2n$ hidden neurons and $m + 2$ outputs: tent penalty ($o = 0$), budget $\sum x_v - k \le 0$ ($o = 1$), and edge coverage $1 - x_u - x_v \le 0$ ($o = e + 2$).
-  Summing both endpoint indicators in \code{edgeCoeff} handles self-loops ($u = v$) cleanly without requiring a looplessness assumption.
-  We prove \code{reduceVC\_correct}, \code{reduceVC\_size}, and \code{reduceVC\_weights\_bounded} (first-layer weights in $\{0, 1\}$, second-layer weights in $\{-2, -1, 0, 1\}$).
-  To confirm our definitions are non-vacuous in both directions (i.e., \code{Feasible} is neither trivially true nor trivially false), we verify both \code{ex3\_feasible\_k2} ($k = 2$, feasible) and \code{ex3\_infeasible\_k1} ($k = 1$, infeasible) on the diamond graph of~\autoref{ex:vc}.
+  \item \textbf{Reduction I: \tsat{} (\code{ThreeSAT.lean}, 210 LOC, 7 theorems).}
+  Defines \code{Literal}, \code{Clause3}, \code{Formula3SAT}, and \code{Satisfiable3SAT} over Boolean assignments (\code{Fin n} $\to$ \code{Bool}), proves the equivalence \code{reduce3SAT\_correct} and size bound \code{reduce3SAT\_size}, and verifies \code{ex1\_feasible} (\autoref{ex:3sat}).
+  \item \textbf{Reduction II: \ilp{} (\code{ZeroOneILP.lean}, 119 LOC, 3 theorems).}
+  Defines \code{ILPInstance n m} and \code{FeasibleILP}; because rows of $A$ plug directly into \code{linearOutW} with no literal-translation layer, this is the shortest module.
+  Proves \code{reduceILP\_correct}, \code{reduceILP\_size}, and \code{ex2\_feasible} (\autoref{ex:ilp}).
+  \item \textbf{Reduction III: \vcover{} (\code{VertexCover.lean}, 234 LOC, 7 theorems).}
+  Models graphs via \code{Graph n m}, defines cover size natively in \code{Nat} via \code{finCount} (bridged to rational sums by \code{finCount\_eq\_finSum}), and proves \code{reduceVC\_correct}, \code{reduceVC\_size}, and \code{reduceVC\_weights\_bounded} (weights in $\{0, 1\}$ and $\{-2, -1, 0, 1\}$).
+  To confirm \code{Feasible} is non-vacuous in both directions, it verifies both \code{ex3\_feasible\_k2} ($k = 2$, feasible) and \code{ex3\_infeasible\_k1} ($k = 1$, infeasible) on the diamond graph of~\autoref{ex:vc}.
 \end{itemize}
-
-\begin{table}[t]
-\centering
-\caption{Summary of the zero-dependency \lean{} (\code{v4.36.0}) mechanization. Clean \code{lake build} time: 1.34\,s; zero \code{sorry}, zero warnings.}
-\label{tab:lean}
-\footnotesize
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{lrll}
-\toprule
-\textbf{Module} & \textbf{LOC} & \textbf{Key Mechanized Theorems} & \textbf{Verified Examples} \\
-\midrule
-\texttt{ReLUNNV.lean} & 332 & \texttt{tentSum\_le\_zero\_iff}, \texttt{tentOut\_eval}, \texttt{linearOut\_eval}, \texttt{single\_output\_collapse} & --- \\
-\texttt{ThreeSAT.lean} & 210 & \texttt{reduce3SAT\_correct}, \texttt{reduce3SAT\_size} & \texttt{ex1\_feasible} (\autoref{ex:3sat}) \\
-\texttt{ZeroOneILP.lean} & 119 & \texttt{reduceILP\_correct}, \texttt{reduceILP\_size} & \texttt{ex2\_feasible} (\autoref{ex:ilp}) \\
-\texttt{VertexCover.lean} & 234 & \texttt{reduceVC\_correct}, \texttt{reduceVC\_size}, \texttt{reduceVC\_weights\_bounded} & \texttt{ex3\_feasible\_k2}, \texttt{ex3\_infeasible\_k1} (\autoref{ex:vc}) \\
-\texttt{NNVComplexity.lean} & 19 & Root import and \texttt{\#print axioms} audit & --- \\
-\midrule
-\textbf{Total} & \textbf{914} & \multicolumn{2}{l}{Axioms: \texttt{[propext, Classical.choice, Quot.sound]} only (zero \texttt{sorryAx})} \\
-\bottomrule
-\end{tabular}%
 }
-\end{table}
 
-\paragraph{Axiom Audit and Complexity-Library Bridge}
-\autoref{tab:lean} summarizes all five modules.
-Running \code{\#print axioms} in \code{NNVComplexity.lean} confirms that all six core theorems depend exclusively on \lean{}'s three standard foundational axioms (\code{propext}, \code{Classical.choice}, \code{Quot.sound}), with zero \code{sorryAx} and zero custom axioms.
-Because the reduction functions, equivalence theorems, and explicit linear size bounds are completely self-contained, they can be plugged directly into a \lean{} complexity-theory library (e.g., \cslib{}) to obtain an end-to-end Turing-machine $\NP$-completeness theorem without modifying any of our algebraic proofs.
+\paragraph{Axiom Audit and Scope}
+Running \code{\#print axioms} in \code{NNVComplexity.lean} confirms that all six main theorems depend exclusively on \lean{}'s three standard foundational axioms (\code{propext}, \code{Classical.choice}, \code{Quot.sound}), with zero \code{sorryAx} and zero custom axioms.
+Our mechanization certifies the rational-input feasibility equivalences, network dimensions, and constant weight bounds (where real-arithmetic bugs occur in practice), while $\NP$ membership via Khachiyan's ellipsoid theorem (\autoref{thm:in-np}) and Turing-machine runtime bounds remain pen-and-paper and can be bridged directly to a \lean{} complexity library such as \cslib{}.
 
 \section{Related Work}\label{sec:related}
 
