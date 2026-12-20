@@ -1,6 +1,0 @@
-name = "nnv_complexity"
-version = "0.1.0"
-defaultTargets = ["NNVComplexity"]
-
-[[lean_lib]]
-name = "NNVComplexity"
